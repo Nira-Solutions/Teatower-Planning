@@ -1,22 +1,6 @@
 {
- "generated": "2026-11-27",
+ "generated": "2026-11-28",
  "urgences": [
-  {
-   "pid": 5580,
-   "magasin": "GIMALEX SA - Delhaize Fragnée, Delivery Address",
-   "jour": "2026-11-20",
-   "visite": "2026-11-19",
-   "extrait": "responsable absent (Gilles) : Passage pas possible , responsable pas la",
-   "statut": "ouverte",
-   "en_retard": true,
-   "contact_name": "",
-   "contact_function": "",
-   "phone": "",
-   "email": "g.harvie@gimalex.be",
-   "street": "Rue de Fragnée, 41",
-   "zip": "4000",
-   "city": "Liège"
-  },
   {
    "pid": 2811,
    "magasin": "BARVO S.A. - Carrefour Market Barvaux",
