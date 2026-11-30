@@ -1,22 +1,6 @@
 {
- "generated": "2026-11-29",
+ "generated": "2026-11-30",
  "urgences": [
-  {
-   "pid": 2811,
-   "magasin": "BARVO S.A. - Carrefour Market Barvaux",
-   "jour": "2026-11-23",
-   "visite": "2026-11-20",
-   "extrait": "responsable absent (Gilles) : Nathalie Warnier pas présente ajd . Réunion toute la journée",
-   "statut": "traitée — note Vanessa",
-   "en_retard": false,
-   "contact_name": "Nathalie Warnier",
-   "contact_function": "",
-   "phone": "0479366620",
-   "email": "nathalie.warnier@arcadesa.be",
-   "street": "Route de Marche, 26",
-   "zip": "6940",
-   "city": "Barvaux/Ourthe"
-  },
   {
    "pid": 113445,
    "magasin": "D-trois SRL - Proxy Delhaize Saint-Séverin",
@@ -32,6 +16,22 @@
    "street": "Route du Condroz, 243",
    "zip": "4550",
    "city": "Nandrin"
+  },
+  {
+   "pid": 2811,
+   "magasin": "BARVO S.A. - Carrefour Market Barvaux",
+   "jour": "2026-12-01",
+   "visite": "2026-11-30",
+   "extrait": "responsable absent (Gilles) : Nathalie Warnier est en congé cette semaine",
+   "statut": "ouverte",
+   "en_retard": false,
+   "contact_name": "Nathalie Warnier",
+   "contact_function": "",
+   "phone": "0479366620",
+   "email": "nathalie.warnier@arcadesa.be",
+   "street": "Route de Marche, 26",
+   "zip": "6940",
+   "city": "Barvaux/Ourthe"
   }
  ]
 }
