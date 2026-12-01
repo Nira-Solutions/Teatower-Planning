@@ -1,22 +1,6 @@
 {
- "generated": "2026-11-30",
+ "generated": "2026-12-01",
  "urgences": [
-  {
-   "pid": 113445,
-   "magasin": "D-trois SRL - Proxy Delhaize Saint-Séverin",
-   "jour": "2026-11-23",
-   "visite": "2026-11-20",
-   "extrait": "responsable absent (Gilles) : passage pas possible, plus de responsable pour les thés glacés ; reprise glacés + installation Noël à organiser (refs manquantes dans la camionnette : Mammy Granny, cookies)",
-   "statut": "ouverte",
-   "en_retard": true,
-   "contact_name": "",
-   "contact_function": "",
-   "phone": "+32 4 372 09 85",
-   "email": "amdessart@proxynandrin.be",
-   "street": "Route du Condroz, 243",
-   "zip": "4550",
-   "city": "Nandrin"
-  },
   {
    "pid": 2811,
    "magasin": "BARVO S.A. - Carrefour Market Barvaux",
