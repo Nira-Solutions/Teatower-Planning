@@ -3164,3 +3164,9 @@ Total 5.788,61 € TTC. Toutes expédiées (aucune dans le planning merch S45).
 Exclues : S06380 Delhaize Visé, S06657 Hyper Carrefour Arlon (livraisons Gilles S45), S06679/S06680 Terracotta (0 €).
 0 € laissée en draft : S06457 Cellmade (DRAFT_48346).
 Bloquées Peppol (non facturées) : S06595 Graines de Quartier Auderghem (not_valid), S06509 Marketing Teatower (interne), particuliers sans TVA S06677/S06408 Sarah Belle, S06409 Laura Hoebeke, S06406 Borremans, S06410 Carlini, S06626 Alexandre Fiore.
+
+## 2026-12-01 - Facture stockage Terracotta Beauty (Opalya) novembre 2026
+
+Facture brouillon #53362 (account.move, non postée, non envoyée Peppol) — Terracotta Beauty SRL #123541 — ref « Stockage & manutention Novembre 2026 », date 30/11, échéance 30/12, INV / Belgium B2B / 700000 / TVA 21 %.
+22 emplacements PICK × 10 (220) + forfait gestion 25 + picking 1 ligne S06705 × 1,50 + sortie 3 palettes OPA011 × 6 (18) = 264,50 HT / 55,55 TVA / 320,05 TTC (octobre INV/2026/05086 : 310,00 HT / 375,10 TTC, postée + Peppol done).
+À arbitrer : S06704 (VOVA Consulting, 6 lignes, 03/11) exclue ; heures de préparation ; OPA016 52.320 u en vrac sur TT/Stock/PICK ; D-30-01 / C-16-00 négatifs.
