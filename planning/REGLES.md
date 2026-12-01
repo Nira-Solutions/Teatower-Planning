@@ -81,7 +81,7 @@ Règle instaurée le **2026-05-13** suite à l'omission **Delhaize Genval** (#55
 
 ## 2. Clients en statut "Arret" — EXCLUSION TOTALE
 
-**Source officielle** : `C:\Users\FlowUP\Downloads\Claude\Claude\Teatower\Displays Teatower B2B (1).xlsx`
+**Source officielle = Odoo** (mis à jour le 01/12/2026) : statut Arret = `sale_warn = 'block'` + `[ARRET YYYY-MM-DD]` dans `res.partner.comment`, dérivé par `build_planning_pool.py` (colonne `statut`). Le fichier `Displays Teatower B2B.xlsx` est une **archive read-only** (dernière modif 21/05/2026) : ne plus l'utiliser, cf. §0. Les feuilles ci-dessous sont l'ancienne source, pour mémoire.
 
 - Feuilles : `Displays TT GMS` et `Displays TT Revendeurs`
 - **Colonne A = Statut**. Valeurs connues : `Actif`, `Arret`.
@@ -91,9 +91,9 @@ Règle instaurée le **2026-05-13** suite à l'omission **Delhaize Genval** (#55
 
 ### Procédure à chaque run de planification
 
-1. **Première étape — TOUJOURS** : ouvrir le fichier Excel ci-dessus, extraire la liste des clients `Arret` (feuilles GMS + Revendeurs).
-2. Construire un **set d'exclusion** (par nom de magasin **et** nom de société) et l'appliquer avant de tirer les candidats Odoo.
-3. En complément, exclure côté Odoo tout partenaire avec `sale_warn = 'block'` contenant `[ARRET` dans le champ `comment`.
+1. **Première étape — TOUJOURS** : lancer `build_planning_pool.py` et exclure toute ligne `statut = Arret`.
+2. Le script exclut côté Odoo tout partenaire avec `sale_warn = 'block'` contenant `[ARRET` dans le champ `comment`.
+3. Ne plus lire le fichier Excel Displays (archive figée au 21/05/2026).
 4. Si un client "Arret" apparaît malgré tout dans une file `planning/queue_*.md`, **le retirer** et logger dans `planning/LOG.md`.
 
 ### Maintenance
