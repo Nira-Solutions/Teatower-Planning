@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01",
+ "generated": "2026-12-02",
  "urgences": [
   {
    "pid": 2811,
@@ -8,7 +8,7 @@
    "visite": "2026-11-30",
    "extrait": "responsable absent (Gilles) : Nathalie Warnier est en congé cette semaine",
    "statut": "ouverte",
-   "en_retard": false,
+   "en_retard": true,
    "contact_name": "Nathalie Warnier",
    "contact_function": "",
    "phone": "0479366620",
