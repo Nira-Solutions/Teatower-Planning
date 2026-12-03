@@ -28,3 +28,7 @@
 - ✅ Intermarché Naninne placé lun 07/12.
 - ✅ Nouveau : Delhaize Chaumont-Gistoux (S06929) jeu 10/12, Intermarché Spy S06930 mar 08/12.
 - Reports → `demandes_S51.md`.
+
+## Demande Nicolas 03/12
+
+- ✅ SRL Waldix - Delhaize Wavre #3226 : repassage avant Noël + **pose display EM0106 ×16** → jeu 10/12, 2ᵉ stop 10:26-11:11 (après Chaumont-Gistoux). SO créée par Nicolas dans Odoo — à reporter sur la ligne dès qu'elle existe. Retour jeudi 15:07.
