@@ -8,7 +8,7 @@ d'au moins 4 mois. Le magasin est actif mais ne recommande pas Lady Dodo : il y 
 encore des pièces en rayon. Les quantités affichées sont celles de la **dernière livraison**,
 donc un maximum à récupérer : le stock réel en rayon reste à vérifier sur place.
 
-## Priorité 1 — plus de 6 mois sans réassort, magasin très actif (16 magasins, 85 pcs max)
+## Priorité 1 — plus de 6 mois sans réassort, magasin très actif (16 magasins, 94 pcs max)
 
 | Magasin | Dernière I0121 | Qté livrée | Cdes depuis |
 |---|---|---:|---:|
@@ -29,7 +29,7 @@ donc un maximum à récupérer : le stock réel en rayon reste à vérifier sur 
 | Delhaize Marche (NBS Retail) | 05/06/2026 · S05732 | 8 | 3 |
 | Carrefour Hyper Marche-en-Famenne | 05/06/2026 · S05729 | 8 | 3 |
 
-## Priorité 2 — 4 à 6 mois sans réassort, ou peu de commandes depuis (12 magasins, 78 pcs max)
+## Priorité 2 — 4 à 6 mois sans réassort, ou peu de commandes depuis (13 magasins, 82 pcs max)
 
 | Magasin | Dernière I0121 | Qté livrée | Cdes depuis |
 |---|---|---:|---:|
