@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03",
+ "generated": "2026-12-04",
  "urgences": [
   {
    "pid": 2811,
@@ -16,6 +16,22 @@
    "street": "Route de Marche, 26",
    "zip": "6940",
    "city": "Barvaux/Ourthe"
+  },
+  {
+   "pid": 123297,
+   "magasin": "Spar Gembloux",
+   "jour": "2026-12-07",
+   "visite": "2026-12-04",
+   "extrait": "responsable absent (Gilles) : Responsable pas la",
+   "statut": "ouverte",
+   "en_retard": false,
+   "contact_name": "",
+   "contact_function": "",
+   "phone": "+32 81 61 63 14",
+   "email": "spar.gembloux.rpcg@gmail.com",
+   "street": "Chaussée de Namur 52",
+   "zip": "5030",
+   "city": "Gembloux"
   }
  ]
 }
