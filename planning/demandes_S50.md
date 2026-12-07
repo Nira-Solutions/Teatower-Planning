@@ -6,7 +6,7 @@
 
 | Magasin | Demande | Contraintes |
 |---|---|---|
-| SPRL Ferme de la Princesse - Traiteur Pistral #114857 (Rue de la Princesse 102, 7131 Waudrez) | **Échange display** : retirer EM0107 ×8 (posé via S06627), monter EM0106 ×16 + marchandise pour 16 réf. (demande Nicolas) — SO à créer | 45 min sur place ; appeler avant (064 33 18 63) ; charger l'EM0106 la veille | ✅ placé mar 08/12 10:04 (S06808) |
+| SPRL Ferme de la Princesse - Traiteur Pistral #114857 (Rue de la Princesse 102, 7131 Waudrez) | **Échange display** : retirer EM0107 ×8 (posé via S06627), monter EM0106 ×16 + marchandise pour 16 réf. (demande Nicolas) — SO à créer | 45 min sur place ; appeler avant (064 33 18 63) ; charger l'EM0106 la veille | ↪️ retiré du mar 08/12 le 07/12 → S51 (S06808) |
 | Carrefour Market Courcelles #124365 | **Reprise des thés glacés** (demande Vanessa 10/11, reportée du 20/11 puis du 27/11) + vérifier réception S06721 | — |
 
 > Piste : ven 11/12 Gosselies → Waterloo → Courcelles → Waudrez → retour ≈ 15:20 (calcul OSRM) — demande alors de déplacer Jodoigne / Assesse / Marche.
@@ -32,3 +32,9 @@
 ## Demande Nicolas 03/12
 
 - ✅ SRL Waldix - Delhaize Wavre #3226 : repassage avant Noël + **pose display EM0106 ×16** → jeu 10/12, 2ᵉ stop 10:26-11:11 (après Chaumont-Gistoux). SO créée par Nicolas dans Odoo — à reporter sur la ligne dès qu'elle existe. Retour jeudi 15:07.
+
+## Demande Nicolas 07/12
+
+- ✅ Mar 08/12 : 08:30-09:10 canon à chaleur (entrepôt), départ 09:10.
+- ✅ Intermarché Tilff #116869 : livraison S06955 + S06956 (display Noël) mar 08/12 09:53-10:53. Retour 15:27.
+- ↪️ Ferme de la Princesse #114857 retirée du mar 08/12 → `demandes_S51.md`.
