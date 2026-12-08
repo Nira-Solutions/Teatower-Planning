@@ -37,6 +37,7 @@ pros=[r for r in rows if (r.get('customer_rank') or 0) > 0]
 
 cat_ok=[]; cat_activate=[]; cat_fix=[]; cat_review=[]; cat_novat=[]
 for r in pros:
+    if '0448826918' in str(r.get('vat') or '').replace('.','').replace(' ',''): continue  # Carrefour centrale = e-mail + Winstore, jamais Peppol
     send=r.get('invoice_sending_method'); st=r.get('peppol_verification_state'); vat=r.get('vat')
     if send=='peppol' and st=='valid':
         cat_ok.append(r); continue

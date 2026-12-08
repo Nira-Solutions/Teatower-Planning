@@ -34,6 +34,8 @@ for name in names:
     mv = mv[0]
     if mv['state'] != 'posted' or mv['peppol_move_state'] not in (False, 'ready'):
         print(f"  SKIP  {name} state={mv['state']} peppol={mv['peppol_move_state']} (deja envoyee ou non postee)"); continue
+    if '0448826918' in str(call('res.partner','read',[[mv['partner_id'][0]]],{'fields':['vat']})[0]['vat'] or ''):
+        print(f"  SKIP  {name} Carrefour centrale = e-mail + Winstore, jamais Peppol"); continue
     so = call('sale.order','search_read',[[['name','=',mv['invoice_origin']]]],{'fields':['picking_ids']})
     picks = call('stock.picking','read',[so[0]['picking_ids']],{'fields':['name','state']}) if so else []
     pending = [p['name'] for p in picks if p['state'] not in ('done','cancel')]

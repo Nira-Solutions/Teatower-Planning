@@ -59,6 +59,11 @@ print()
 # =========================================================
 # ETAPE 1 : Récupérer les SO to invoice (PRO uniquement, exclut B2C/web)
 # =========================================================
+# Carrefour Belgium (centrale) : JAMAIS Peppol, envoi par e-mail + encodage Winstore (Nicolas 08/12/26).
+# Les franchises Carrefour ont leur propre TVA -> Peppol normal.
+def is_carrefour_centrale(p):
+    return '0448826918' in re.sub(r'\D', '', str(p.get('vat') or ''))
+
 EXCLUDE_TEAM_IDS = {4, 5, 6, 7, 8}  # 4 = "Odoo x Shopify", 5/6/7/8 = "Amazon" (toutes B2C/web,
 # fiscal_position="EU B2C" systematique) — a adapter si d'autres teams B2C existent.
 # Ajout 31/07/26 : team 8 "Amazon" avait laisse passer S06002 (charlier chantal) et S05765
@@ -109,7 +114,7 @@ for p in partners:
     country = p.get('country_id')
     pname = p.get('name') or f"(sans nom, ID={p['id']})"
     is_be = (country and country[1] == 'Belgium') or (vat and str(vat).upper().replace(' ','').startswith('BE'))
-    if not is_be:
+    if not is_be or is_carrefour_centrale(p):
         continue
     # Rien a faire si deja conforme (eas=0208 + valid)
     if eas == '0208' and st == 'valid':
@@ -235,13 +240,13 @@ for s in sos:
     p_country = p.get('country_id')
     p_is_be = (p_country and p_country[1] == 'Belgium') or \
               (p.get('vat') and str(p['vat']).upper().replace(' ', '').startswith('BE'))
-    if peppol_state != 'valid' or (p_is_be and peppol_eas != '0208'):
+    if not is_carrefour_centrale(p) and (peppol_state != 'valid' or (p_is_be and peppol_eas != '0208')):
         so_blocked_peppol.append({'so':s,'partner':p,'inv_pid':inv_pid,'reason':f"state={peppol_state} eas={peppol_eas}"})
         print(f"  BLOCK {s['name']} - {s['partner_id'][1][:35]} - facturation-partner ID={inv_pid} peppol state={peppol_state} eas={peppol_eas}")
         continue
 
     so_facturable.append(s)
-    print(f"  OK    {s['name']} - {s['partner_id'][1][:35]} - peppol=valid (partner ID={inv_pid}) -> A FACTURER")
+    print(f"  OK    {s['name']} - {s['partner_id'][1][:35]} - {'E-MAIL + WINSTORE' if is_carrefour_centrale(p) else 'peppol=valid'} (partner ID={inv_pid}) -> A FACTURER")
 
 print(f"\n  Facturables Peppol: {len(so_facturable)}")
 print(f"  Bloqués Peppol:     {len(so_blocked_peppol)}")
@@ -381,11 +386,31 @@ print("\n=== ETAPE 8 : ENVOI PEPPOL ===")
 
 peppol_sent = []
 peppol_failed = []
+email_sent = []  # Carrefour centrale : e-mail, a encoder dans Winstore
 
 for inv_info in posted_invoices:
     inv_id = inv_info['inv_id']
     inv_pid = inv_info.get('inv_pid', inv_info['partner_id'])
     p = p_map.get(inv_pid, {})
+    if is_carrefour_centrale(p):
+        if DRY:
+            print(f"  DRY   SEND E-MAIL {inv_info['inv_name']} -> Carrefour centrale")
+            email_sent.append(inv_info)
+            continue
+        try:
+            ctx = {'active_model':'account.move','active_ids':[inv_id],'active_id':inv_id}
+            wiz_id = m.execute_kw(DB,uid,PWD,'account.move.send.wizard','create',[{'move_id':inv_id}],{'context':ctx})
+            call('account.move.send.wizard','write',[[wiz_id],{'sending_methods':['email']}])
+            wz = call('account.move.send.wizard','read',[[wiz_id]],{'fields':['sending_methods','mail_partner_ids']})[0]
+            if wz['sending_methods'] != ['email'] or not wz['mail_partner_ids']:
+                raise Exception(f"e-mail impossible (methodes={wz['sending_methods']}, destinataires={wz['mail_partner_ids']})")
+            m.execute_kw(DB,uid,PWD,'account.move.send.wizard','action_send_and_print',[[wiz_id]],{'context':ctx})
+            print(f"  SENT  E-MAIL {inv_info['inv_name']} -> Carrefour centrale (A ENCODER DANS WINSTORE)")
+            email_sent.append(inv_info)
+        except Exception as e:
+            print(f"  ERR   E-MAIL {inv_info['inv_name']} : {str(e)[:150]}")
+            peppol_failed.append({'inv':inv_info['inv_name'],'reason':'E-MAIL Carrefour : '+str(e)[:130]})
+        continue
     if p.get('peppol_verification_state') != 'valid':
         print(f"  SKIP  {inv_info['inv_name']} - invoice-partner ID={inv_pid} peppol not valid (state={p.get('peppol_verification_state')})")
         peppol_failed.append({'inv':inv_info['inv_name'],'reason':f"peppol state={p.get('peppol_verification_state')}"})
@@ -441,6 +466,7 @@ for z in zero_amount:
 
 print(f"\nFactures postées : {len(posted_invoices)}")
 print(f"Factures Peppol envoyées : {len(peppol_sent)}")
+print(f"Carrefour centrale par e-mail, A ENCODER DANS WINSTORE : {len(email_sent)} {[i.get('inv_name') for i in email_sent]}")
 print(f"Factures Peppol ECHEC : {len(peppol_failed)}")
 for f in peppol_failed:
     print(f"  {f['inv']} : {f['reason'][:80]}")
