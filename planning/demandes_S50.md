@@ -38,3 +38,9 @@
 - ✅ Mar 08/12 : 08:30-09:10 canon à chaleur (entrepôt), départ 09:10.
 - ✅ Intermarché Tilff #116869 : livraison S06955 + S06956 (display Noël) mar 08/12 09:53-10:53. Retour 15:27.
 - ↪️ Ferme de la Princesse #114857 retirée du mar 08/12 → `demandes_S51.md`.
+
+## Demande Nicolas 08/12
+
+- ✅ Delhaize Chaumont-Gistoux #130902 (S06929) retiré du jeu 10/12 : livré par Jérôme le 08/12.
+- ✅ D'Ici Wépion #3248 : reprise de la commande livrée en double (S06937 = copie de S06895) → jeu 10/12, dernier stop 14:21-14:36.
+- ✅ Remplaçant : Spar Louvain-la-Neuve #113216, avancé du jeu 17/12. Intermarché Chaumont-Gistoux #10134 écarté (pool télévente, §12). Retour 15:19.

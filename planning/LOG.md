@@ -389,3 +389,6 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 ## 2026-12-04 — Terrain (visites du 04/12)
 - **Carrefour Market Braine-l'Alleud #8339 → ARRET** : responsable Mickael vide le display puis arrête (dernier passage avant le 04/12 : mars). Odoo : `[ARRET 2026-12-04]` + `sale_warn=block` sur l'adresse de livraison #8339 uniquement (mère Carrefour Belgium #6596 non touchée) + note interne. Display à récupérer une fois vidé. Absent de S50 ; sorti du pool à la prochaine génération.
 - **Intermarché Nivelles #3153** : `[REASSORT: marchandise à rentrer en packaging via scanner ZEBRA]` ajouté dans Odoo → affiché sous le magasin au prochain planning.
+
+## 2026-12-08 — Jeudi 10/12 recalé (demande Nicolas)
+- Delhaize Chaumont-Gistoux retiré (livré par Jérôme), Spar Louvain-la-Neuve avancé du 17/12, reprise D'Ici Wépion (S06937 en double) ajoutée. Retour 15:19 (OSRM ×1,15).
