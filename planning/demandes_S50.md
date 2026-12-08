@@ -44,3 +44,4 @@
 - ✅ Delhaize Chaumont-Gistoux #130902 (S06929) retiré du jeu 10/12 : livré par Jérôme le 08/12.
 - ✅ D'Ici Wépion #3248 : reprise de la commande livrée en double (S06937 = copie de S06895) → jeu 10/12, dernier stop 14:21-14:36.
 - ✅ Remplaçant : Spar Louvain-la-Neuve #113216, avancé du jeu 17/12. Intermarché Chaumont-Gistoux #10134 écarté (pool télévente, §12). Retour 15:19.
+- ✅ Ven 11/12, centrale Intermarché Gosselies : reprendre le colis en litige (point d'attention sur la ligne).
