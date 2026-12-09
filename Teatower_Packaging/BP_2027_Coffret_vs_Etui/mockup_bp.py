@@ -39,13 +39,13 @@ A_body_right = (f'<rect width="90" height="55" fill="{CORALL}"/>' + T(45, 22, 9,
 
 # ---------- B / C : étui dressé, 72 mm de large, 135 mm de haut, profondeur selon le nombre d'enveloppes ----------
 BW, BH = 72, 135
-def etui(BD, n):
+def etui(BD, n, sub="SOUS ENVELOPPE"):
     front = (f'<rect width="{BW}" height="{BH}" fill="{CORAL}"/>' + logo_block(36, 8, 32)
         + T(36, 55, 8.2, "Le panier", PF, CREAM, 700) + T(36, 64.5, 8.2, "de grand-maman", PF, CREAM, 700)
         + T(36, 72, 3, "INFUSION DE FRUITS", ls=.6)
         + fruit("Fraise", 22, 94, 2.9) + fruit("Framboise", 48, 90, 2.5) + fruit("Mûre", 34, 108, 2.2) + fruit("Cassis", 54, 109, 2.2)
         + f'<rect y="120" width="{BW}" height="15" fill="{CREAM}"/>' + T(36, 127, 3.8, f"{n} INFUSETTES", PO, CORALD, 700, ls=.4)
-        + T(36, 132, 2.6, "SOUS ENVELOPPE", PO, CORALD, 600, ls=.6))
+        + T(36, 132, 2.6, sub, PO, CORALD, 600, ls=.6))
     lst = "".join(fruit(m, 12, 34 + i * 14, 1.3) + T(20, 36 + i * 14, 4.4, m, PF, INK, 700, "start") for i, m in enumerate(["Fraise", "Mûre", "Cassis", "Framboise"]))
     right = (f'<rect width="{BD}" height="{BH}" fill="{CORALL}"/>' + T(BD/2, 20, 7.5, "La recette", CV, CORALD) + lst
         + gb.flag_round(BD/2, 100, 3.2)
@@ -78,8 +78,8 @@ def box_A(ox, oy):
         face(A_lid_front, LW, LH, (0, 0, 90), ux, DOWN, ox, oy),
         face(A_lid_right, LD, LH, (LW, 0, 90), uy, DOWN, ox, oy, shade=.14),
         face(A_lid_top, LW, LD, (0, LD, 90), ux, BACK, ox, oy, light=.05)])
-def box_E(ox, oy, BD, n):
-    fr, ri, to = etui(BD, n)
+def box_E(ox, oy, BD, n, sub="SOUS ENVELOPPE"):
+    fr, ri, to = etui(BD, n, sub)
     return "".join([shadow(BW, BD, ox, oy),
         face(fr, BW, BH, (0, 0, BH), ux, DOWN, ox, oy),
         face(ri, BD, BH, (BW, 0, BH), uy, DOWN, ox, oy, shade=.14),
@@ -100,3 +100,34 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewB
 </svg>'''
 open(os.path.join(B, "mockup.html"), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body>{svg}</body></html>')
 print("ok")
+
+# ---------- vues rapprochees ----------
+def flat(svg, w, h, x, y, k):
+    return (f'<rect x="{x+10}" y="{y+14}" width="{w*k}" height="{h*k}" fill="#3a2a22" opacity=".16" filter="url(#blur)"/>'
+            f'<svg x="{x}" y="{y}" width="{w*k}" height="{h*k}" viewBox="0 0 {w} {h}" overflow="hidden">{gb.DEFS}{svg}</svg>')
+def big(content, x, y, k): return f'<g transform="translate({x} {y}) scale({k})">{content}</g>'
+def lab2(x, y, t1, t2):
+    return (f'<text x="{x}" y="{y}" font-family="Poppins" font-weight="600" font-size="24" fill="#4A2E1F" text-anchor="middle">{t1}</text>'
+            f'<text x="{x}" y="{y+32}" font-family="Poppins" font-size="19" fill="#6b5446" text-anchor="middle">{t2}</text>')
+HEAD = f'''<defs><radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#FBF7F2"/><stop offset="1" stop-color="#E9DFD5"/></radialGradient>
+<filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter></defs>'''
+fN, rN, tN = etui(58, 15, "EN SACHET FRAÎCHEUR")
+fE, _, _ = etui(58, 15)
+W2, H2 = 2300, 1180
+c1 = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W2}" height="{H2}" viewBox="0 0 {W2} {H2}">{HEAD}
+<rect width="{W2}" height="{H2}" fill="url(#bg)"/>
+{big(box_E(0, 0, 58, 15, "EN SACHET FRAÎCHEUR"), 170, 860, 1.55)}
+{flat(fN, 72, 135, 900, 90, 6.2)}{flat(rN, 58, 135, 1400, 90, 6.2)}{flat(fE, 72, 135, 1830, 90, 6.2)}
+{lab2(520, 1085, "Étui ×15 sans enveloppe", "72 × 58 × 135 mm · 7,99 € TTC")}
+{lab2(1123, 1085, "Face avant", "logo, recette, fruits")}{lab2(1580, 1085, "Côté", "la recette en 4 fruits")}{lab2(2053, 1085, "Face avant, avec enveloppes", "seule la mention change")}
+<text x="{W2/2}" y="1160" font-family="Georgia, serif" font-size="18" fill="#8a7464" text-anchor="middle">Recette Le panier de grand-maman · codes identité v1.0 (sans « Belgian Tea House ») · maquette de travail, pas un BAT</text>
+</svg>'''
+c2 = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W2}" height="{H2}" viewBox="0 0 {W2} {H2}">{HEAD}
+<rect width="{W2}" height="{H2}" fill="url(#bg)"/>
+{big(box_A(0, 0), 90, 840, 1.45)}{flat(A_lid_top, 94, 95.2, 960, 260, 5.2)}{big(box_E(0, 0, 76, 20), 1600, 860, 1.45)}
+{lab2(520, 1085, "Coffret C0196 ×10", "cube 90 mm · 9,99 € TTC · cadeau sur display")}{lab2(1204, 1085, "Couvercle du coffret", "vu du dessus")}{lab2(1900, 1085, "Étui ×20", "72 × 76 × 135 mm · 11,50 € TTC")}
+<text x="{W2/2}" y="1160" font-family="Georgia, serif" font-size="18" fill="#8a7464" text-anchor="middle">Recette Le panier de grand-maman · codes identité v1.0 (sans « Belgian Tea House ») · maquette de travail, pas un BAT</text>
+</svg>'''
+for nm, c in (("closeup_etui.html", c1), ("closeup_coffret.html", c2)):
+    open(os.path.join(B, nm), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body>{c}</body></html>')
+print("closeups ok")
