@@ -17,8 +17,7 @@ def T(x, y, s, txt, fam=PO, col=CREAM, w=600, anchor="middle", it=False, ls=0):
 def logo_block(cx, y, size):
     w = size * .8; vh = 1346 * .885; h = w * vh / 1573
     g = f'<svg x="{cx-w/2:.2f}" y="{y+size*.12:.2f}" width="{w:.2f}" height="{h:.2f}" viewBox="384 487 1573 {vh:.0f}" fill="{INK}" style="color:{INK}">{gb.logo_inner}</svg>'
-    return (f'<rect x="{cx-size/2}" y="{y}" width="{size}" height="{size*.92}" rx="2" fill="{CREAM}"/>' + g
-            + gb.flag_round(cx + size / 2 - 1, y + 1, 2.6))
+    return (f'<rect x="{cx-size/2}" y="{y}" width="{size}" height="{size*.92}" rx="2" fill="{CREAM}"/>' + g)
 
 def teabag(cx, y, h, col=CORALD):
     # picto infusette : etiquette, fil, sachet a coins coupes, ligne de pliure ; h = hauteur totale
