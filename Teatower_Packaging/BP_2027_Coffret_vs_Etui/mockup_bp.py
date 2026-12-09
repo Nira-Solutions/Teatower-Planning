@@ -20,6 +20,15 @@ def logo_block(cx, y, size):
     return (f'<rect x="{cx-size/2}" y="{y}" width="{size}" height="{size*.92}" rx="2" fill="{CREAM}"/>' + g
             + gb.flag_round(cx + size / 2 - 1, y + 1, 2.6))
 
+def teabag(cx, y, h, col=CORALD):
+    # picto infusette : etiquette, fil, sachet a coins coupes, ligne de pliure ; h = hauteur totale
+    k = h / 12
+    bw, bh, by = 6.4 * k, 7 * k, y + 5 * k
+    return (f'<rect x="{cx-1.7*k:.2f}" y="{y:.2f}" width="{3.4*k:.2f}" height="2.4*k" fill="{col}"/>'.replace('2.4*k', f'{2.4*k:.2f}')
+        + f'<path d="M{cx:.2f},{y+2.4*k:.2f} C{cx+1.2*k:.2f},{y+3.4*k:.2f} {cx-1.2*k:.2f},{y+4*k:.2f} {cx:.2f},{by:.2f}" fill="none" stroke="{col}" stroke-width="{.35*k:.2f}"/>'
+        + f'<path d="M{cx-bw/2+1.4*k:.2f},{by:.2f} L{cx+bw/2-1.4*k:.2f},{by:.2f} L{cx+bw/2:.2f},{by+1.4*k:.2f} L{cx+bw/2:.2f},{by+bh:.2f} L{cx-bw/2:.2f},{by+bh:.2f} L{cx-bw/2:.2f},{by+1.4*k:.2f} Z" fill="none" stroke="{col}" stroke-width="{.55*k:.2f}" stroke-linejoin="round"/>'
+        + f'<line x1="{cx-bw/2+.9*k:.2f}" x2="{cx+bw/2-.9*k:.2f}" y1="{by+2.4*k:.2f}" y2="{by+2.4*k:.2f}" stroke="{col}" stroke-width="{.35*k:.2f}" stroke-dasharray="{.6*k:.2f} {.5*k:.2f}"/>')
+
 FR = ["Fraise", "Framboise", "Mûre", "Cassis"]
 def fruit(n, x, y, s): return gb.fruit_icon(n, x, y, s)
 
@@ -28,8 +37,9 @@ A_lid_top = (f'<rect width="94" height="95.2" fill="{CORAL}"/>' + logo_block(47,
     + T(47, 63, 8, "Le panier", PF, CREAM, 700) + T(47, 72.5, 8, "de grand-maman", PF, CREAM, 700)
     + T(47, 80.5, 3, "INFUSION DE FRUITS", ls=.6)
     + "".join(fruit(n, x, y, 1.15) for n, (x, y) in zip(FR, [(9, 9), (85, 9), (9, 86), (85, 86)])))
-A_lid_front = (f'<rect width="94" height="35" fill="{CREAM}"/>' + T(47, 15, 4.6, "10 INFUSETTES", PO, CORALD, 700, ls=.4)
-    + T(47, 22, 3.2, "SOUS ENVELOPPE", PO, CORALD, 600, ls=.6))
+A_lid_front = (f'<rect width="94" height="35" fill="{CREAM}"/>' + teabag(14, 8, 19)
+    + T(52, 16, 4.6, "10 INFUSETTES", PO, CORALD, 700, ls=.4)
+    + T(52, 23, 3.2, "SOUS ENVELOPPE", PO, CORALD, 600, ls=.6))
 A_lid_right = (f'<rect width="95.2" height="35" fill="{CORALD}"/>' + T(47.6, 20, 3.4, "FRAISE · MÛRE · CASSIS · FRAMBOISE", ls=.3))
 A_body_front = (f'<rect width="90" height="55" fill="{CORAL}"/>'
     + "".join(fruit(n, 15 + i * 20, 22, 2.3) for i, n in enumerate(FR))
@@ -44,8 +54,9 @@ def etui(BD, n, sub="SOUS ENVELOPPE"):
         + T(36, 55, 8.2, "Le panier", PF, CREAM, 700) + T(36, 64.5, 8.2, "de grand-maman", PF, CREAM, 700)
         + T(36, 72, 3, "INFUSION DE FRUITS", ls=.6)
         + fruit("Fraise", 22, 94, 2.9) + fruit("Framboise", 48, 90, 2.5) + fruit("Mûre", 34, 108, 2.2) + fruit("Cassis", 54, 109, 2.2)
-        + f'<rect y="120" width="{BW}" height="15" fill="{CREAM}"/>' + T(36, 127, 3.8, f"{n} INFUSETTES", PO, CORALD, 700, ls=.4)
-        + T(36, 132, 2.6, sub, PO, CORALD, 600, ls=.6))
+        + f'<rect y="120" width="{BW}" height="15" fill="{CREAM}"/>' + teabag(9.5, 121.6, 11.8)
+        + T(40, 127, 3.8, f"{n} INFUSETTES", PO, CORALD, 700, ls=.4)
+        + T(40, 132, 2.6, sub, PO, CORALD, 600, ls=.6))
     lst = "".join(fruit(m, 12, 34 + i * 14, 1.3) + T(20, 36 + i * 14, 4.4, m, PF, INK, 700, "start") for i, m in enumerate(["Fraise", "Mûre", "Cassis", "Framboise"]))
     right = (f'<rect width="{BD}" height="{BH}" fill="{CORALL}"/>' + T(BD/2, 20, 7.5, "La recette", CV, CORALD) + lst
         + gb.flag_round(BD/2, 100, 3.2)
