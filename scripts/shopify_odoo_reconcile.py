@@ -255,6 +255,31 @@ def send_alert(odoo, subject, body):
             raise
 
 
+def complete_workflow_matrix(odoo, dry_run):
+    """Toute passerelle Shopify doit avoir sa config workflow pour paid x (Unshipped,
+    Partially Fulfilled, Fulfilled). Une passerelle nouvelle (ex. 'Mollie - Cards',
+    apparue le 07/12/2026) fait sinon echouer TOUTES ses commandes en
+    'workflow configuration not found'. Retourne la liste des trous (combles si pas dry-run)."""
+    M = "sale.auto.workflow.configuration.ept"
+    gws = odoo.x("shopify.payment.gateway.ept", "search_read",
+                 [["shopify_instance_id", "=", INSTANCE_ID]], fields=["name"])
+    statuses = odoo.x("import.shopify.order.status", "search_read", [], fields=["name"])
+    holes = []
+    for g in gws:
+        for st in statuses:
+            if odoo.x(M, "search_count", [["payment_gateway_id", "=", g["id"]],
+                                          ["shopify_order_payment_status", "=", st["id"]],
+                                          ["financial_status", "=", "paid"]]):
+                continue
+            holes.append((g["name"], st["name"]))
+            if not dry_run:
+                odoo.x(M, "create", {"financial_status": "paid", "auto_workflow_id": 1,
+                                     "payment_gateway_id": g["id"], "payment_term_id": 1,
+                                     "shopify_instance_id": INSTANCE_ID,
+                                     "shopify_order_payment_status": st["id"]})
+    return holes
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=30, help="fenetre de controle (defaut 30 jours)")
@@ -273,6 +298,19 @@ def main():
     say("Reconciliation Shopify <-> Odoo  --  " + stamp + "  (fenetre " + str(args.days) + " j)")
     say("=" * 72)
 
+    holes = complete_workflow_matrix(odoo, args.dry_run)
+    say("Matrice workflow - combinaisons manquantes : " + str(len(holes))
+        + ("" if args.dry_run or not holes else "   (creees)"))
+    for g, st in holes:
+        say("  WORKFLOW  {}  /  paid  /  {}".format(g, st))
+    if holes and not args.dry_run:
+        # les lignes deja en echec pour cette raison sont rejouees
+        failed = odoo.x("shopify.order.data.queue.line.ept", "search_read",
+                        [["state", "=", "failed"]], fields=["shopify_order_id"])
+        missing_ids = {str(f["shopify_order_id"]) for f in failed}
+        if missing_ids:
+            reimport(odoo, list(missing_ids))
+    say()
     sh = {str(o["id"]): o for o in shopify_orders(args.days)}
     known = {s["shopify_order_id"] for s in
              odoo.x("sale.order", "search_read", [["shopify_order_id", "!=", False]],
