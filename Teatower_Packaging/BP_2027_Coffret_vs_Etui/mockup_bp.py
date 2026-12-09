@@ -141,3 +141,58 @@ c2 = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W2}" height="{H2}" view
 for nm, c in (("closeup_etui.html", c1), ("closeup_coffret.html", c2)):
     open(os.path.join(B, nm), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body>{c}</body></html>')
 print("closeups ok")
+
+# ---------- planches fournisseur (Boxmaker) : sans prix ----------
+NOTE = '<text x="{x}" y="{y}" font-family="Georgia, serif" font-size="18" fill="#8a7464" text-anchor="middle">{t}</text>'
+f1 = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W2}" height="{H2}" viewBox="0 0 {W2} {H2}">{HEAD}
+<rect width="{W2}" height="{H2}" fill="url(#bg)"/>
+{big(box_A(0, 0), 90, 840, 1.45)}{flat(A_lid_top, 94, 95.2, 900, 250, 5.2)}{flat(A_body_front, 90, 55, 1530, 380, 7.6)}
+{lab2(520, 1085, "Coffret C0196 actuel, nouvelle impression", "réf. 1782021 · 90 × 90 × 90 mm · fond + couvercle")}{lab2(1145, 1085, "Couvercle, vu du dessus", "une recette par boîte, 8 recettes")}{lab2(1870, 1085, "Face avant du fond", "mention « Marque belge » + drapeau")}
+{NOTE.format(x=W2/2, y=1160, t="Construction inchangée (GC1 350 g, 5/0 + vernis) · seule l'impression change · maquette de travail, pas un BAT")}
+</svg>'''
+f2 = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W2}" height="{H2}" viewBox="0 0 {W2} {H2}">{HEAD}
+<rect width="{W2}" height="{H2}" fill="url(#bg)"/>
+{big(box_E(0, 0, 58, 15), 120, 860, 1.5)}{big(box_E(0, 0, 44, 15, "EN SACHET FRAÎCHEUR"), 640, 860, 1.5)}
+{flat(fE, 72, 135, 1180, 90, 6.2)}{flat(rN, 58, 135, 1690, 90, 6.2)}
+{lab2(330, 1085, "A · 15 infusettes sous enveloppe", "enveloppes identiques au C0196")}{lab2(830, 1085, "B · 15 infusettes en sachet", "un seul sachet plastique, boîte plus fine")}
+{lab2(1403, 1085, "Face avant", "ouverture par le dessus, sans couvercle")}{lab2(1870, 1085, "Côté", "la recette")}
+{NOTE.format(x=W2/2, y=1160, t="Étui en une pièce · format de travail 72 × 135 mm de face, profondeur selon l'option · maquette de travail, pas un BAT")}
+</svg>'''
+# SRP kraft 1782009 : vue de face et vue de dessus, a l'echelle (2,6 px/mm)
+S = 2.6; KR, KRD = "#C9A27A", "#A97F57"
+def srp_front(x0, y0, depth, n):
+    g = ""
+    for i in range(n):
+        g += flat(fE if depth >= 58 else fN, 72, 135, x0 + (14 + i * 82) * S, y0 + (100 - 135) * S + 100 * S - 100 * S, S).replace('opacity=".16"', 'opacity="0"')
+    g += f'<path d="M{x0},{y0} L{x0+356*S},{y0} L{x0+356*S},{y0+100*S} L{x0},{y0+100*S} Z" fill="{KR}" opacity=".93"/>'
+    g += f'<path d="M{x0+40*S},{y0} Q{x0+178*S},{y0+38*S} {x0+316*S},{y0}" fill="none" stroke="{KRD}" stroke-width="3"/>'
+    return g
+def srp_top(x0, y0, depth, rows):
+    g = f'<rect x="{x0}" y="{y0}" width="{356*S}" height="{120*S}" fill="{KR}"/><rect x="{x0+3*S}" y="{y0+3*S}" width="{350*S}" height="{114*S}" fill="#E8D3B8"/>'
+    for r in range(rows):
+        for i in range(4):
+            g += f'<rect x="{x0+(14+i*82)*S}" y="{y0+(4+r*(depth+2))*S}" width="{72*S}" height="{depth*S}" fill="{CORAL}" stroke="{CORALD}" stroke-width="2"/>'
+    return g
+def dim(x1, y1, x2, y2, t, vert=False):
+    if vert:
+        return (f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#4A2E1F" stroke-width="2"/>'
+                f'<text x="{x1-12}" y="{(y1+y2)/2}" font-family="Poppins" font-size="20" fill="#4A2E1F" text-anchor="end" dominant-baseline="middle">{t}</text>')
+    return (f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#4A2E1F" stroke-width="2"/>'
+            f'<text x="{(x1+x2)/2}" y="{y1-12}" font-family="Poppins" font-size="20" fill="#4A2E1F" text-anchor="middle">{t}</text>')
+def dimr(x1, y1, x2, y2, t):
+    return (f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#4A2E1F" stroke-width="2"/>'
+            f'<text x="{x1+10}" y="{(y1+y2)/2}" font-family="Poppins" font-size="20" fill="#4A2E1F" dominant-baseline="middle">{t}</text>')
+X1, X2 = 175, 1265
+f3 = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W2}" height="{H2}" viewBox="0 0 {W2} {H2}">{HEAD}
+<rect width="{W2}" height="{H2}" fill="url(#bg)"/>
+{srp_front(X1, 330, 58, 4)}{dim(X1, 205, X1+356*S, 205, "356 mm")}{dim(X1-20, 330, X1-20, 330+100*S, "SRP 100 mm", True)}{dimr(X1+356*S+22, 330-35*S, X1+356*S+22, 330+100*S, "étui 135 mm")}
+{srp_top(X1+0, 760, 58, 1)}{dim(X1-20, 760, X1-20, 760+120*S, "120 mm", True)}
+{srp_front(X2, 330, 44, 4)}{dim(X2, 205, X2+356*S, 205, "356 mm")}
+{srp_top(X2, 760, 44, 2)}
+{lab2(X1+178*S, 1110, "A · sous enveloppe : 4 étuis par SRP", "vue de face et vue de dessus, 1 rangée")}{lab2(X2+178*S, 1110, "B · en sachet : 8 étuis par SRP", "étui plus fin, 2 rangées de 4")}
+<text x="{W2/2}" y="70" font-family="Poppins" font-weight="600" font-size="30" fill="#4A2E1F" text-anchor="middle">SRP kraft actuel, réf. 1782009 (356 × 120 × 100 mm), sans modification</text>
+<text x="{W2/2}" y="112" font-family="Poppins" font-size="21" fill="#6b5446" text-anchor="middle">Étui 72 mm de large et 135 mm de haut, qui dépasse du SRP · profondeur indicative 58 mm (A) et 44 mm (B), à confirmer selon vos dimensions intérieures</text>
+</svg>'''
+for nm, c in (("fournisseur_coffret.html", f1), ("fournisseur_etui.html", f2), ("fournisseur_srp.html", f3)):
+    open(os.path.join(B, nm), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body>{c}</body></html>')
+print("fournisseur ok")
