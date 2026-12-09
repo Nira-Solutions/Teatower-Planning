@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Mockups BP 2027 GMS : A = coffret C0196 x10 (gamme permanente, codes identité v1.0)
-B = étui dressé type Clipper x15. Réutilise les illustrations de gen_box.py.
+B = étui dressé type Clipper x15, C = même étui x20. Réutilise les illustrations de gen_box.py.
 Usage : mockup_bp.py <dossier_build> <logo.svg> <sources_top8>"""
 import os, sys, importlib.util
 B, LOGO, SRC = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -37,22 +37,23 @@ A_body_front = (f'<rect width="90" height="55" fill="{CORAL}"/>'
 A_body_right = (f'<rect width="90" height="55" fill="{CORALL}"/>' + T(45, 22, 9, "Le panier de grand-maman", CV, CORALD, 600)
     + fruit("Fraise", 33, 38, 1.8) + fruit("Cassis", 57, 38, 1.8))
 
-# ---------- B : étui dressé 72 x 58 x 135 mm ----------
-BW, BD, BH = 72, 58, 135
-B_front = (f'<rect width="{BW}" height="{BH}" fill="{CORAL}"/>' + logo_block(36, 8, 32)
-    + T(36, 55, 8.2, "Le panier", PF, CREAM, 700) + T(36, 64.5, 8.2, "de grand-maman", PF, CREAM, 700)
-    + T(36, 72, 3, "INFUSION DE FRUITS", ls=.6)
-    + fruit("Fraise", 22, 94, 2.9) + fruit("Framboise", 48, 90, 2.5) + fruit("Mûre", 34, 108, 2.2) + fruit("Cassis", 54, 109, 2.2)
-    + f'<rect y="120" width="{BW}" height="15" fill="{CREAM}"/>' + T(36, 127, 3.8, "15 INFUSETTES", PO, CORALD, 700, ls=.4)
-    + T(36, 132, 2.6, "SOUS ENVELOPPE", PO, CORALD, 600, ls=.6))
-lst = "".join(fruit(n, 12, 34 + i * 14, 1.3) + T(20, 36 + i * 14, 4.4, n, PF, INK, 700, "start") for i, n in enumerate(["Fraise", "Mûre", "Cassis", "Framboise"]))
-B_right = (f'<rect width="{BD}" height="{BH}" fill="{CORALL}"/>' + T(29, 20, 7.5, "Le goût de", CV, CORALD) + lst
-    + T(29, 26, 7.5, "", CV) + gb.flag_round(29, 100, 3.2)
-    + T(29, 110, 2.8, "Marque belge créatrice", PO, INK, 500) + T(29, 114.5, 2.8, "de thés et d'infusions", PO, INK, 500))
-B_right = B_right.replace(T(29, 20, 7.5, "Le goût de", CV, CORALD), T(29, 20, 7.5, "La recette", CV, CORALD))
-B_top = (f'<rect width="{BW}" height="{BD}" fill="{CORALD}"/>'
-    + f'<path d="M8,{BD-8} L8,14 Q8,8 14,8 L58,8 Q64,8 64,14 L64,{BD-8}" fill="none" stroke="{CREAM}" stroke-width=".5" stroke-dasharray="1.6 1.2"/>'
-    + T(36, 32, 3.2, "OUVRIR ICI", ls=.8))
+# ---------- B / C : étui dressé, 72 mm de large, 135 mm de haut, profondeur selon le nombre d'enveloppes ----------
+BW, BH = 72, 135
+def etui(BD, n):
+    front = (f'<rect width="{BW}" height="{BH}" fill="{CORAL}"/>' + logo_block(36, 8, 32)
+        + T(36, 55, 8.2, "Le panier", PF, CREAM, 700) + T(36, 64.5, 8.2, "de grand-maman", PF, CREAM, 700)
+        + T(36, 72, 3, "INFUSION DE FRUITS", ls=.6)
+        + fruit("Fraise", 22, 94, 2.9) + fruit("Framboise", 48, 90, 2.5) + fruit("Mûre", 34, 108, 2.2) + fruit("Cassis", 54, 109, 2.2)
+        + f'<rect y="120" width="{BW}" height="15" fill="{CREAM}"/>' + T(36, 127, 3.8, f"{n} INFUSETTES", PO, CORALD, 700, ls=.4)
+        + T(36, 132, 2.6, "SOUS ENVELOPPE", PO, CORALD, 600, ls=.6))
+    lst = "".join(fruit(m, 12, 34 + i * 14, 1.3) + T(20, 36 + i * 14, 4.4, m, PF, INK, 700, "start") for i, m in enumerate(["Fraise", "Mûre", "Cassis", "Framboise"]))
+    right = (f'<rect width="{BD}" height="{BH}" fill="{CORALL}"/>' + T(BD/2, 20, 7.5, "La recette", CV, CORALD) + lst
+        + gb.flag_round(BD/2, 100, 3.2)
+        + T(BD/2, 110, 2.8, "Marque belge créatrice", PO, INK, 500) + T(BD/2, 114.5, 2.8, "de thés et d'infusions", PO, INK, 500))
+    top = (f'<rect width="{BW}" height="{BD}" fill="{CORALD}"/>'
+        + f'<path d="M8,{BD-8} L8,14 Q8,8 14,8 L58,8 Q64,8 64,14 L64,{BD-8}" fill="none" stroke="{CREAM}" stroke-width=".5" stroke-dasharray="1.6 1.2"/>'
+        + T(36, BD/2+3, 3.2, "OUVRIR ICI", ls=.8))
+    return front, right, top
 
 # ---------- projection ----------
 K = 3.4
@@ -77,12 +78,13 @@ def box_A(ox, oy):
         face(A_lid_front, LW, LH, (0, 0, 90), ux, DOWN, ox, oy),
         face(A_lid_right, LD, LH, (LW, 0, 90), uy, DOWN, ox, oy, shade=.14),
         face(A_lid_top, LW, LD, (0, LD, 90), ux, BACK, ox, oy, light=.05)])
-def box_B(ox, oy):
+def box_E(ox, oy, BD, n):
+    fr, ri, to = etui(BD, n)
     return "".join([shadow(BW, BD, ox, oy),
-        face(B_front, BW, BH, (0, 0, BH), ux, DOWN, ox, oy),
-        face(B_right, BD, BH, (BW, 0, BH), uy, DOWN, ox, oy, shade=.14),
-        face(B_top, BW, BD, (0, BD, BH), ux, BACK, ox, oy, light=.05)])
-W, H = 1800, 1000
+        face(fr, BW, BH, (0, 0, BH), ux, DOWN, ox, oy),
+        face(ri, BD, BH, (BW, 0, BH), uy, DOWN, ox, oy, shade=.14),
+        face(to, BW, BD, (0, BD, BH), ux, BACK, ox, oy, light=.05)])
+W, H = 2300, 1000
 css = open(os.path.join(B, "fonts_local.css"), encoding="utf-8").read()
 def lab(x, t1, t2):
     return (f'<text x="{x}" y="900" font-family="Poppins" font-weight="600" font-size="24" fill="#4A2E1F" text-anchor="middle">{t1}</text>'
@@ -91,9 +93,9 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewB
 <defs><radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#FBF7F2"/><stop offset="1" stop-color="#E9DFD5"/></radialGradient>
 <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter></defs>
 <rect width="{W}" height="{H}" fill="url(#bg)"/><rect y="{H*0.72:.0f}" width="{W}" height="{H*0.28:.0f}" fill="#E2D6CA" opacity=".55"/>
-{box_A(230, 760)}{box_B(1120, 770)}
-{lab(560, "A · Coffret C0196 gamme permanente", "10 infusettes sous enveloppe · 9,99 € TTC · cube 90 mm")}
-{lab(1370, "B · Étui dressé type Clipper", "15 infusettes sous enveloppe · 8,99 € TTC · 72 × 58 × 135 mm")}
+{box_A(170, 760)}{box_E(1040, 770, 58, 15)}{box_E(1620, 770, 76, 20)}
+{lab(500, "A · Coffret C0196 gamme permanente", "10 infusettes sous enveloppe · 9,99 € TTC · cube 90 mm")}
+{lab(1260, "B · Étui dressé ×15", "7,99 à 9,99 € TTC · 72 × 58 × 135 mm")}{lab(1880, "C · Étui dressé ×20", "11,50 € TTC · 72 × 76 × 135 mm")}
 <text x="{W/2}" y="975" font-family="Georgia, serif" font-size="18" fill="#8a7464" text-anchor="middle">Même échelle · recette Le panier de grand-maman · codes identité v1.0 (sans « Belgian Tea House ») · maquette de travail, pas un BAT</text>
 </svg>'''
 open(os.path.join(B, "mockup.html"), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body>{svg}</body></html>')
