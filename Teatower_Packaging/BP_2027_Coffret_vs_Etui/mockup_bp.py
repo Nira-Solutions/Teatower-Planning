@@ -28,6 +28,28 @@ def teabag(cx, y, h, col=CORALD):
         + f'<path d="M{cx-bw/2+1.4*k:.2f},{by:.2f} L{cx+bw/2-1.4*k:.2f},{by:.2f} L{cx+bw/2:.2f},{by+1.4*k:.2f} L{cx+bw/2:.2f},{by+bh:.2f} L{cx-bw/2:.2f},{by+bh:.2f} L{cx-bw/2:.2f},{by+1.4*k:.2f} Z" fill="none" stroke="{col}" stroke-width="{.55*k:.2f}" stroke-linejoin="round"/>'
         + f'<line x1="{cx-bw/2+.9*k:.2f}" x2="{cx+bw/2-.9*k:.2f}" y1="{by+2.4*k:.2f}" y2="{by+2.4*k:.2f}" stroke="{col}" stroke-width="{.35*k:.2f}" stroke-dasharray="{.6*k:.2f} {.5*k:.2f}"/>')
 
+# ---------- emplacement code-barres EAN-13 (code a attribuer : prefixe Teatower 5413393) ----------
+_L = ["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"]
+_G = ["0100111","0110011","0011011","0100001","0011101","0111001","0000101","0010001","0001001","0010111"]
+_R = ["1110010","1100110","1101100","1000010","1011100","1001110","1010000","1000100","1001000","1110100"]
+_PAR = ["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"]
+def ean_check(d12): return str((10 - sum(int(c) * (3 if i % 2 else 1) for i, c in enumerate(d12)) % 10) % 10)
+EAN_DEMO = "541339300000"; EAN_DEMO += ean_check(EAN_DEMO)
+def ean13(x, y, w, h, code=EAN_DEMO):
+    """Pave blanc w x h (mm) avec code-barres EAN-13 centre, chiffres dessous."""
+    d = code; bits = "101" + "".join((_L if _PAR[int(d[0])][i] == "L" else _G)[int(c)] for i, c in enumerate(d[1:7])) + "01010" + "".join(_R[int(c)] for c in d[7:]) + "101"
+    mod = (w - 2) / 104; x0 = x + 1 + 9 * mod; bh = h - 2 - 3.2 * mod * 3
+    g = f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" rx=".6" fill="#FFFFFF"/>'
+    for i, b in enumerate(bits):
+        if b == "1":
+            guard = i < 3 or 45 <= i < 50 or i >= 92
+            g += f'<rect x="{x0 + i * mod:.3f}" y="{y + 1:.2f}" width="{mod:.3f}" height="{bh + (2.2 * mod * 3 if guard else 0):.2f}" fill="{INK}"/>'
+    fs = 9 * mod; ty = y + h - 1.1
+    g += T(x0 - 4.5 * mod, ty, fs, d[0], PO, INK, 500)
+    g += T(x0 + (3 + 21) * mod, ty, fs, d[1:7], PO, INK, 500, ls=1.6 * mod)
+    g += T(x0 + (50 + 21) * mod, ty, fs, d[7:], PO, INK, 500, ls=1.6 * mod)
+    return g
+
 FR = ["Fraise", "Framboise", "Mûre", "Cassis"]
 def fruit(n, x, y, s): return gb.fruit_icon(n, x, y, s)
 
@@ -43,8 +65,8 @@ A_lid_right = (f'<rect width="95.2" height="35" fill="{CORALD}"/>' + T(47.6, 20,
 A_body_front = (f'<rect width="90" height="55" fill="{CORAL}"/>'
     + "".join(fruit(n, 15 + i * 20, 22, 2.3) for i, n in enumerate(FR))
     + gb.flag_round(14, 44.5, 2.2) + T(18.5, 45.6, 2.7, "Marque belge créatrice de thés et d'infusions", anchor="start", w=500))
-A_body_right = (f'<rect width="90" height="55" fill="{CORALL}"/>' + T(45, 22, 9, "Le panier de grand-maman", CV, CORALD, 600)
-    + fruit("Fraise", 33, 38, 1.8) + fruit("Cassis", 57, 38, 1.8))
+A_body_right = (f'<rect width="90" height="55" fill="{CORALL}"/>' + T(28, 20, 7.6, "Le panier", CV, CORALD, 600) + T(28, 29, 7.6, "de grand-maman", CV, CORALD, 600)
+    + fruit("Fraise", 19, 41, 1.6) + fruit("Cassis", 37, 41, 1.6) + ean13(55, 13, 31, 24))
 
 # ---------- B / C : étui dressé, 72 mm de large, 135 mm de haut, profondeur selon le nombre d'enveloppes ----------
 BW, BH = 72, 135
@@ -58,8 +80,9 @@ def etui(BD, n, sub="SOUS ENVELOPPE"):
         + T(40, 132, 2.6, sub, PO, CORALD, 600, ls=.6))
     lst = "".join(fruit(m, 12, 34 + i * 14, 1.3) + T(20, 36 + i * 14, 4.4, m, PF, INK, 700, "start") for i, m in enumerate(["Fraise", "Mûre", "Cassis", "Framboise"]))
     right = (f'<rect width="{BD}" height="{BH}" fill="{CORALL}"/>' + T(BD/2, 20, 7.5, "La recette", CV, CORALD) + lst
-        + gb.flag_round(BD/2, 100, 3.2)
-        + T(BD/2, 110, 2.8, "Marque belge créatrice", PO, INK, 500) + T(BD/2, 114.5, 2.8, "de thés et d'infusions", PO, INK, 500))
+        + gb.flag_round(BD/2, 89, 3.2)
+        + T(BD/2, 98, 2.8, "Marque belge créatrice", PO, INK, 500) + T(BD/2, 102.5, 2.8, "de thés et d'infusions", PO, INK, 500)
+        + ean13(BD/2 - min(34, BD - 8)/2, 107, min(34, BD - 8), 25))
     top = (f'<rect width="{BW}" height="{BD}" fill="{CORALD}"/>'
         + f'<path d="M8,{BD-8} L8,14 Q8,8 14,8 L58,8 Q64,8 64,14 L64,{BD-8}" fill="none" stroke="{CREAM}" stroke-width=".5" stroke-dasharray="1.6 1.2"/>'
         + T(36, BD/2+3, 3.2, "OUVRIR ICI", ls=.8))
@@ -146,17 +169,17 @@ print("closeups ok")
 NOTE = '<text x="{x}" y="{y}" font-family="Georgia, serif" font-size="18" fill="#8a7464" text-anchor="middle">{t}</text>'
 f1 = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W2}" height="{H2}" viewBox="0 0 {W2} {H2}">{HEAD}
 <rect width="{W2}" height="{H2}" fill="url(#bg)"/>
-{big(box_A(0, 0), 90, 840, 1.45)}{flat(A_lid_top, 94, 95.2, 900, 250, 5.2)}{flat(A_body_front, 90, 55, 1530, 380, 7.6)}
-{lab2(520, 1085, "Coffret C0196 actuel, nouvelle impression", "réf. 1782021 · 90 × 90 × 90 mm · fond + couvercle")}{lab2(1145, 1085, "Couvercle, vu du dessus", "une recette par boîte, 8 recettes")}{lab2(1870, 1085, "Face avant du fond", "mention « Marque belge » + drapeau")}
-{NOTE.format(x=W2/2, y=1160, t="Construction inchangée (GC1 350 g, 5/0 + vernis) · seule l'impression change · maquette de travail, pas un BAT")}
+{big(box_A(0, 0), 90, 840, 1.45)}{flat(A_lid_top, 94, 95.2, 900, 250, 5.2)}{flat(A_body_front, 90, 55, 1640, 170, 5.0)}{flat(A_body_right, 90, 55, 1640, 500, 5.0)}
+{lab2(520, 1085, "Coffret C0196 actuel, nouvelle impression", "réf. 1782021 · 90 × 90 × 90 mm · fond + couvercle")}{lab2(1145, 1085, "Couvercle, vu du dessus", "une recette par boîte, 8 recettes")}{lab2(1865, 1085, "Fond : face avant et côté", "« Marque belge » + drapeau ; code-barres EAN-13")}
+{NOTE.format(x=W2/2, y=1160, t="Construction inchangée (GC1 350 g, 5/0 + vernis) · seule l'impression change · EAN-13 sur fond blanc, code à attribuer · maquette de travail, pas un BAT")}
 </svg>'''
 f2 = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W2}" height="{H2}" viewBox="0 0 {W2} {H2}">{HEAD}
 <rect width="{W2}" height="{H2}" fill="url(#bg)"/>
 {big(box_E(0, 0, 58, 15), 120, 860, 1.5)}{big(box_E(0, 0, 44, 15, "EN SACHET FRAÎCHEUR"), 640, 860, 1.5)}
 {flat(fE, 72, 135, 1180, 90, 6.2)}{flat(rN, 58, 135, 1690, 90, 6.2)}
 {lab2(330, 1085, "A · 15 infusettes sous enveloppe", "enveloppes identiques au C0196")}{lab2(830, 1085, "B · 15 infusettes en sachet", "un seul sachet plastique, boîte plus fine")}
-{lab2(1403, 1085, "Face avant", "ouverture par le dessus, sans couvercle")}{lab2(1870, 1085, "Côté", "la recette")}
-{NOTE.format(x=W2/2, y=1160, t="Étui en une pièce · format de travail 72 × 135 mm de face, profondeur selon l'option · maquette de travail, pas un BAT")}
+{lab2(1403, 1085, "Face avant", "ouverture par le dessus, sans couvercle")}{lab2(1870, 1085, "Côté", "la recette et le code-barres EAN-13")}
+{NOTE.format(x=W2/2, y=1160, t="Étui en une pièce · format de travail 72 × 135 mm de face, profondeur selon l'option · EAN-13 sur le côté, code à attribuer · maquette de travail, pas un BAT")}
 </svg>'''
 # SRP kraft 1782009 : vue de face et vue de dessus, a l'echelle (2,6 px/mm)
 S = 2.6; KR, KRD = "#C9A27A", "#A97F57"
