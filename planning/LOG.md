@@ -392,3 +392,6 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 
 ## 2026-12-08 — Jeudi 10/12 recalé (demande Nicolas)
 - Delhaize Chaumont-Gistoux retiré (livré par Jérôme), Spar Louvain-la-Neuve avancé du 17/12, reprise D'Ici Wépion (S06937 en double) ajoutée. Retour 15:19 (OSRM ×1,15).
+
+## 2026-12-10 — Carrefour Hyper Ans : réception + cachet obligatoires (REGLES §22)
+- Mail du back-office Ans : sans contrôle par un réceptionnaire et cachet du service sur le BL, la prochaine livraison sera refusée. `[REGLE: …]` ajouté sur #121818 dans Odoo (affiché sous le magasin au prochain planning). Ans n'est pas planifié d'ici le 24/12 (dernier passage 02/12) : le point d'attention s'affichera à la prochaine visite.

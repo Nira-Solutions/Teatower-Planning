@@ -528,3 +528,8 @@ Jamais un autre jour, même en rattrapage ou pour boucher un trou de tournée.
   dans `res.partner.comment` → remonte dans la colonne `regle_magasin` du pool.
 - Générateur prévisionnel : `CONSTR["2909"] = dict(days={0})` dans `_forecast_s48_s52.py`.
 - Contrôle au 26/11 : S49-S52 → seul passage prévu le lundi 14/12 (S51), conforme.
+
+## 22. Carrefour Hyper Ans (#121818) — livraison par la RÉCEPTION avec cachet (REGLE DURE, 2026-12-10)
+Le back-office de l'Hyper Ans exige (mail du 10/12/2026) : toute marchandise passe par la **réception**, est contrôlée par un **réceptionnaire**, et le **bon de livraison porte le cachet du service**. Une livraison qui ne respecte pas ce contrôle **sera refusée**.
+- Chaque visite avec réassort ou livraison à Ans : prévoir le temps d'attente à la réception (déjà constaté : réception pleine) ; ne jamais remplir le rayon sans BL cacheté.
+- Tag Odoo `[REGLE: …]` posé sur #121818 → affiché sous le magasin à chaque planning. Garder aussi : matin obligatoire, jamais le vendredi.
