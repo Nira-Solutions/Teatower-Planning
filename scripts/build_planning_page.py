@@ -22,6 +22,17 @@ BASE = "5377 Baillonville"
 OUT = Path(__file__).resolve().parent.parent / "planning" / "index.html"
 
 
+# Notes permanentes par magasin (pid Odoo) : affichées en tête des notes à CHAQUE passage.
+NOTES_FIXES = {
+    5878: "<strong>n</strong>",  # Carrefour Market Remouchamps (Nicolas 14/12/2026, REGLES §23)
+}
+
+
+def note_fixe(s):
+    m = re.search(r"#(\d+)", s.get("n", ""))
+    return NOTES_FIXES.get(int(m.group(1)), "") if m else ""
+
+
 def gmaps_one(dest):
     return f"https://www.google.com/maps/dir/?api=1&destination={quote(dest)}"
 
@@ -50,6 +61,8 @@ def stop_html(s):
     if s.get("ls"):
         lastso = f' <span class="last-so last-so-{s.get("lsc","mid")}">{s["ls"]}</span>'
     fields = ""
+    if note_fixe(s):
+        fields += f'<div class="opnote">{note_fixe(s)}</div>'
     if s.get("note"):
         fields += f'<div class="opnote">{s["note"]}</div>'
     if s.get("st"):

@@ -533,3 +533,7 @@ Jamais un autre jour, même en rattrapage ou pour boucher un trou de tournée.
 Le back-office de l'Hyper Ans exige (mail du 10/12/2026) : toute marchandise passe par la **réception**, est contrôlée par un **réceptionnaire**, et le **bon de livraison porte le cachet du service**. Une livraison qui ne respecte pas ce contrôle **sera refusée**.
 - Chaque visite avec réassort ou livraison à Ans : prévoir le temps d'attente à la réception (déjà constaté : réception pleine) ; ne jamais remplir le rayon sans BL cacheté.
 - Tag Odoo `[REGLE: …]` posé sur #121818 → affiché sous le magasin à chaque planning. Garder aussi : matin obligatoire, jamais le vendredi.
+
+## 23. Carrefour Market Remouchamps (#5878) — note « **n** » à chaque passage (REGLE DURE, 2026-12-14)
+Consigne de Nicolas du 14/12/2026 : à chaque passage chez CM Remouchamps, le planning affiche en note un **n** en gras.
+- Automatique : `NOTES_FIXES` dans `scripts/build_planning_page.py` (clé = pid Odoo), en plus de la note du jour.
