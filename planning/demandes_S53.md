@@ -1,0 +1,7 @@
+# Demandes / contraintes pour la prep S53 (2026-12-28 → 2027-01-01) et suivantes
+
+| Quand | Magasin | Demande |
+|---|---|---|
+| Lun 28/12 | — | Gilles toute la journée en préparation magasins + livraison (Nicolas 15/12) : aucune visite merch |
+| Mar 29/12 | Delhaize Recogne #122091 | Passage toutes les 2 semaines (déjà placé) ; suivant ~12/01 |
+| Dès le 11/01 | Hyper Carrefour Marche #6999 | David veut discuter d'un rayon d'un mètre de facing : repasser à partir de la 2e semaine de janvier (Gilles, Slack 15/12) |

@@ -396,3 +396,9 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 
 ## 2026-12-10 — Carrefour Hyper Ans : réception + cachet obligatoires (REGLES §22)
 - Mail du back-office Ans : sans contrôle par un réceptionnaire et cachet du service sur le BL, la prochaine livraison sera refusée. `[REGLE: …]` ajouté sur #121818 dans Odoo (affiché sous le magasin au prochain planning). Ans n'est pas planifié d'ici le 24/12 (dernier passage 02/12) : le point d'attention s'affichera à la prochaine visite.
+
+## 2026-12-15 — Hyper Marche jeudi, Gilles au dépôt le 28/12, Recogne 14 j (Nicolas)
+- Jeu 17/12 : Hyper Marche #6999 en 1er stop, livraison S07051 (10 C0198 + 10 C0197), exception demandée à la règle « mardi uniquement ». Journée recalculée (OSRM ×1,15), retour 15:11. Vendredi écarté : centrale avant 10:00 puis Waterloo et Fernelmont.
+- Ven 18/12 : commande centrale Intermarché S07046 reportée.
+- Lun 28/12 (S53 créée) : Gilles toute la journée en préparation magasins + livraison, aucune visite merch.
+- Delhaize Recogne #122091 : cadence 14 j (CADENCE_OVERRIDE_PID, REGLES §5). Vu le 15/12, prochains passages mar 29/12 (placé) puis ~12/01.

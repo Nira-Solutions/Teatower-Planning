@@ -201,6 +201,7 @@ Sans le responsable, la visite perd 50 a 80 % de sa valeur. Le merchandiser fait
 | Affilie 043380 - Delhaize Frasnes-lez-Gosselies (merch force, lun/mer 11h-14h) | 128635 | - | Tier | **30j (passage mensuel demande par le magasin)** | Nicolas 2026-10-21 |
 | AD Delhaize Fernelmont (Fernel-Dis SRL, mar/ven >= 13:20) | 2952 | - | Tier | **21j MAXIMUM — REGLE DURE §17** | Nicolas 2026-11-17 |
 | INTERMADIS SA - Intermarche Hannut (matin uniquement, jamais le mercredi) | 121874 | A | 21j (Tier A) | **14j (passage toutes les 2 semaines demande par le magasin)** | Gilles 2026-11-19 / Nicolas 2026-11-19 |
+| Affilie 046780 - Delhaize Recogne | 122091 | HIGH | 30j | **14j (passage toutes les 2 semaines demande par le magasin)** | Gilles / Nicolas 2026-12-15 |
 
 ### Application
 
