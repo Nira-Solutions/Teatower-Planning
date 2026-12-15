@@ -402,3 +402,8 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 - Ven 18/12 : commande centrale Intermarché S07046 reportée.
 - Lun 28/12 (S53 créée) : Gilles toute la journée en préparation magasins + livraison, aucune visite merch.
 - Delhaize Recogne #122091 : cadence 14 j (CADENCE_OVERRIDE_PID, REGLES §5). Vu le 15/12, prochains passages mar 29/12 (placé) puis ~12/01.
+
+## 2026-12-15 — Delhaize Bouge avancé au ven 18/12 (Nicolas)
+- Delhaize Bouge #114681 : 12:09-12:34 entre Waterloo et Fernelmont (place laissée par Fosses), retiré du jeu 24/12. Dernière visite 27/11, échéance 27/12. Fernelmont 13:27 (≥ 13:20), retour 14:47 (OSRM ×1,15).
+- Écartés : mercredi (secteur Liège/Verviers, ~1 h 30 de plus), jeudi (retour ~15:40, limite 15:30).
+- Jeu 24/12 recalé : Naninne 13:50, retour 14:48 ; sa dernière visite corrigée (27/11, pas 04/12).
