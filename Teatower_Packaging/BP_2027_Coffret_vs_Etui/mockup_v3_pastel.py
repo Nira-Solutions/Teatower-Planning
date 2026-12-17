@@ -24,6 +24,14 @@ PAL = {"279": ("#FFA6D2", "#E22B82", "#FFC9E4", "#9C0F55", "#FF6DB3"), "735": ("
 DOUX = os.environ.get("STYLE") == "doux"; PFX = "v4" if DOUX else "v3"
 if DOUX: PAL = {"279": ("#F9BDD0", "#F291B3", "#FBD6E2", INK, "#F291B3"), "735": ("#FBC99B", "#F6A066", "#FDE0C2", INK, "#F6A066"),
                 "631": ("#B9E0C2", "#84C899", "#D6EEDC", INK, "#84C899"), "880": ("#BCDDED", "#86BDDB", "#DAECF4", INK, "#86BDDB")}
+# STYLE=inspi : principes releves sur la gamme Herbal Wonders (image de Nicolas, 17/12) : deux couleurs, marque enorme, un visuel, dessins a la main, phrase drole
+INSPI = os.environ.get("STYLE") == "inspi"
+if INSPI:
+    PFX = "v5"
+    PAL = {"279": ("#FF9FC6", "#CF0F45", "#FFC3DB", "#CF0F45", "#FF9FC6"), "735": ("#FFC55C", "#DB3F08", "#FFDC97", "#DB3F08", "#FFC55C"),
+           "631": ("#A8E29B", "#5A2A9C", "#CBF0C2", "#5A2A9C", "#A8E29B"), "880": ("#9DD0F7", "#1B3FB5", "#C6E4FB", "#1B3FB5", "#9DD0F7")}
+MOTS = {"279": ("Comme un goûter chez elle,", "sans devoir débarrasser."), "735": ("Un soir de fin d'été,", "à boire en chaussettes."),
+        "631": ("À partager.", "Ou pas."), "880": ("L'Earl Grey qui a mis", "sa belle chemise bleue."), "832": ("", "")}
 U = [0]
 def uid(p): U[0] += 1; return f"{p}{U[0]}"
 
@@ -134,6 +142,29 @@ def make(ref, i):
         + ns["logo_block"](36, 4, 15) + T(36, 24.2, 4.5, f"{a} {b_}", PO, txt, 800, ls=.4) + nom(32.5, 9)
         + wisp(16, 76, 1) + wisp(43, 76, -1) + pagode(29.5, 46.5, 34, "#FFFFFF") + cup_glass(29.5, 81, 42, 28.5)
         + "".join(fr(n, x, y, s) for n, (x, y, s) in zip(fl, FC)) + seal(60, 60, 9.6) + foot(72))
+    # ---- piste D : marque enorme, deux couleurs
+    def trace(o, x, y, w, col):
+        x0, y0, x1, y1 = o["box"]; k = w / (x1 - x0)
+        return f'<path transform="translate({x-x0*k:.3f} {y-y0*k:.3f}) scale({k:.5f})" fill-rule="evenodd" fill="{col}" d="{" ".join(o["d"])}"/>'
+    def doodles(pts):
+        g = ""
+        for kind, x, y, s in pts:
+            p = {"star": "M0,-3 L.8,-.8 L3,0 L.8,.8 L0,3 L-.8,.8 L-3,0 L-.8,-.8Z", "ray": "M0,-1.4 L0,-3.4 M1.2,-.9 L2.8,-2.3 M-1.2,-.9 L-2.8,-2.3", "loop": "M-4,1 C-2,-3 0,-3 0,0 C0,2.4 -2.4,2 -1.6,0 C-.6,-2.6 3,-2.4 4,1",
+                 "heart": "M0,2.6 C-4,-.4 -2.4,-3.4 0,-1.2 C2.4,-3.4 4,-.4 0,2.6Z", "dots": "M-2,0 l.01,0 M0,-1.4 l.01,0 M2,.2 l.01,0"}[kind]
+            g += f'<path transform="translate({x} {y}) scale({s})" d="{p}" fill="none" stroke="{dark}" stroke-width="{(1.5 if kind=="dots" else .75)/s:.2f}" stroke-linecap="round" stroke-linejoin="round"/>'
+        return g
+    DO = [("star", 9, 38, 1), ("loop", 13, 52, 1.1), ("ray", 6, 66, 1), ("heart" if ref == "631" else "star", 46.5, 33, .7), ("dots", 49, 56, 1), ("heart" if ref == "631" else "ray", 65.5, 66, 1), ("loop", 61, 55.5, .9)]
+    FD = {4: [(10, 84, 2.6), (19.5, 90, 1.7), (55.5, 88.5, 1.35), (64, 83.5, 2.2)], 3: [(10.5, 84.5, 2.6), (63.5, 83.5, 2.5), (54.5, 90, 1.5)], 2: [(11, 84, 3), (61.5, 85.5, 2.7)]}[len(fl)]
+    q1, q2 = MOTS[ref]
+    D_front = (f'<rect width="72" height="135" fill="{base}"/>' + T(36, 6.6, 2.35, "MARQUE BELGE CRÉATRICE DE THÉS ET D'INFUSIONS", PO, dark, 600, ls=.12)
+        + trace(PAG["mot"], 3.5, 10, 65, dark) + doodles(DO) + pagode(31, 29, 32, dark) + cup_glass(31, 63.5, 41, 27.5)
+        + "".join(fr(n, x, y, s) for n, (x, y, s) in zip(fl, FD)) + seal(59.5, 40, 9.4)
+        + T(36, 101.5, 3.3, f"{a} {b_}", PO, dark, 600, ls=.5) + T(36, 109.3, 8, " ".join(L) if len(" ".join(L)) < 16 else L[0], PF, dark, 700)
+        + (T(36, 117, 8, L[1], PF, dark, 700) if len(" ".join(L)) >= 16 else "")
+        + "".join(T(36, (122 if len(" ".join(L)) >= 16 else 116) + 4 * j, 3.3, m, PF, dark, 500, it=True) for j, m in enumerate((q1, q2)))
+        + T(36, 131.6, 2.7, f"{N} INFUSETTES SOUS ENVELOPPE", PO, dark, 800, ls=.3))
+    D_side = (f'<rect width="{BD}" height="135" fill="{base}"/>' + carte(BD/2, 10, 56)[0] + T(BD/2, 66, 7.6, "Marque belge", PF, dark, 700) + T(BD/2, 71.2, 2.9, "créatrice de thés et d'infusions", PO, dark, 600) + side(78 if len(fl) > 2 else 82, 107.5))
+    D_top = f'<rect width="72" height="{BD}" fill="{base}"/>' + ns["logo_block"](36, BD/2-16.6, 36)
     # ---- piste B : le drapeau descend du dessus sur l'avant
     fh = 19
     flag = lambda w, h: "".join(f'<rect x="{w/3*j:.2f}" width="{w/3+.05:.2f}" height="{h}" fill="{q}"/>' for j, q in enumerate((NOIR, JAUNE, ROUGE)))
@@ -145,20 +176,22 @@ def make(ref, i):
         + T(BD/2, 9, 5.8, "Marque belge", PO, CREAM, 800) + T(BD/2, 14.5, 2.9, "créatrice de thés et d'infusions", PO, CREAM, 600) + T(BD/2, 33, 6.5, "La recette", "Caveat", dark) + side(43.5, 107.5) + carte(BD/2, 74, 37)[0])
     B_top = A_top
     out = dict(name=c["name"], defs=gb.DEFS)
-    for q, f in (("A", (A_front, A_side, A_top)), ("B", (B_front, B_side, B_top)), ("C", (C_front, A_side, A_top))):
+    for q, f in (("A", (A_front, A_side, A_top)), ("B", (B_front, B_side, B_top)), ("C", (C_front, A_side, A_top)), ("D", (D_front, D_side, D_top))):
         ns["etui"] = lambda *_, f=f: f
         out[q] = dict(front=f[0], side=f[1], top=f[2], box=ns["box_E"](0, 0, BD, N))
     return out
 R = [make(r, i) for i, r in enumerate(("279", "735", "631", "880"))]
 css = open(os.path.join(B, "fonts_local.css"), encoding="utf-8").read() + "@font-face{font-family:Poppins;font-weight:800;src:url(poppins800.woff)}"
+if INSPI: lab_bg = ('#FFE3EC', '#F9BFD0')
+else: lab_bg = ('#FBF7F2', '#E9DFD5')
 HEAD = '''<defs><radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#FBF7F2"/><stop offset="1" stop-color="#E9DFD5"/></radialGradient>
-<filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter></defs>'''
+<filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter></defs>'''.replace('#FBF7F2', lab_bg[0]).replace('#E9DFD5', lab_bg[1])
 def lab(x, y, t, s=26, w=600): return f'<text x="{x}" y="{y}" font-family="Poppins" font-weight="{w}" font-size="{s}" fill="#4A2E1F" text-anchor="middle">{t}</text>'
 def page(nm, W, H, body):
     open(os.path.join(B, nm), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">{HEAD}<rect width="{W}" height="{H}" fill="url(#bg)"/>{body}</svg></body></html>')
 def flat(r, svg, w, x, y, k): return f'<rect x="{x+10}" y="{y+14}" width="{w*k}" height="{135*k}" fill="#3a2a22" opacity=".16" filter="url(#blur)"/><svg x="{x}" y="{y}" width="{w*k}" height="{135*k}" viewBox="0 0 {w} 135" overflow="hidden">{r["defs"]}{svg}</svg>'
 NOTE = "72 × 76 × 135 mm · maquette de travail, pas un BAT"
-for q in "ABC":
+for q in ("D" if INSPI else "ABC"):
     page(f"{PFX}_{q}_boites.html", 2300, 1000, "".join(f'<g transform="translate({70+i*555} 770) scale(1.28)">{r[q]["box"]}</g>' + lab(325+i*555, 915, r["name"]) for i, r in enumerate(R)) + lab(1150, 972, NOTE, 19, 400))
     r = R[0]
     page(f"{PFX}_{q}_zoom.html", 1700, 1120, flat(r, r[q]["front"], 72, 90, 60, 7.2) + flat(r, r[q]["side"], BD, 740, 60, 7.2) + flat(R[3], R[3][q]["front"], 72, 1400, 60, 3.6) + flat(R[2], R[2][q]["front"], 72, 1400, 580, 3.6))
