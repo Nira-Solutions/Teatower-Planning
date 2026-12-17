@@ -36,8 +36,10 @@ NOISE = ["facture", "peppol", "contact cr", "compte bancaire", "bonjour", "solde
          "relev", "partenaire commercial", "unchecked partner", "cordialement",
          "merci pour votre"]
 NRP_KW = ["injoign", "injoing", "rappeler", "pas de responsable", "absent", "ferm",
-          "pas joignable", "non joignable", "rappel "]
-REFUS_KW = ["refus", "decline", "décline", "pas intéress", "non merci"]
+          "pas joignable", "non joignable", "rappel ",
+          "retel", "responsable pas l", "sonne dans le vide"]
+REFUS_KW = ["refus", "decline", "décline", "pas intéress", "non merci",
+            "pas besoin", "encore assez", "encore du stock", "passe son tour"]
 CMD_KW = ["commande"]
 
 strip = lambda s: re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s or "")).strip()
