@@ -101,23 +101,22 @@ def make(ref, i):
     F4 = {4: [(9, 110.5, 1.9), (20, 114, 1.5), (52, 112.5, 1.35), (63, 110.5, 1.8)], 2: [(10, 111, 2.2), (62, 111, 2.2)]}[len(fl)]
     a, b_ = TYPE[ref]
     # ---- piste A
-    A_front = (f'<rect width="72" height="135" fill="{base}"/><circle cx="33" cy="80" r="33" fill="{light}" opacity=".75"/>'
-        + T(36, 12.5, 5.6, f"{a} {b_}", PO, txt, 600, ls=.5) + nom(23)
-        + steam(28, 61, 22, CREAM) + cup_glass(32, 66, 45, 41) + "".join(fr(n, x, y, s) for n, (x, y, s) in zip(fl, F4)) + seal(58, 50.5, 11.3) + foot(72))
+    A_front = (f'<rect width="72" height="135" fill="{base}"/><circle cx="33" cy="88" r="30" fill="{light}" opacity=".75"/>'
+        + ns["logo_block"](36, 5, 25) + T(36, 35, 4.6, f"{a} {b_}", PO, txt, 600, ls=.5) + nom(43.5, 7.8)
+        + steam(28, 71.5, 15.5, CREAM) + cup_glass(31, 75, 43, 33.5) + "".join(fr(n, x, y, s) for n, (x, y, s) in zip(fl, F4)) + seal(59.5, 66, 10.3) + foot(72))
     m, mh = carte(BD/2, 12, 52)
     A_side = (f'<rect width="{BD}" height="135" fill="{light}"/>' + m + T(BD/2, 64, 6.2, "Marque belge", PF, INK, 700) + T(BD/2, 69, 2.9, "créatrice de thés et d'infusions", PO, INK, 600) + side(76.5 if len(fl) > 2 else 80, 107.5))
-    # dessus : logo Teatower seul, en grand (Nicolas 17/12) ; pas de drapeau autour
-    lw, lh = 56, 56 * 1346 * .885 / 1573
-    A_top = (f'<rect width="72" height="{BD}" fill="{dark}"/><svg x="{36-lw/2}" y="{(BD-lh)/2:.2f}" width="{lw}" height="{lh:.2f}" viewBox="384 487 1573 {1346*.885:.0f}" fill="{CREAM}" style="color:{CREAM}">{gb.logo_inner}</svg>')
+    # dessus : logo Teatower seul, en encadre (Nicolas 17/12), aussi en haut de la face avant ; pas de drapeau autour
+    A_top = f'<rect width="72" height="{BD}" fill="{dark}"/>' + ns["logo_block"](36, BD/2-25.8, 56)
     # ---- piste B : le drapeau descend du dessus sur l'avant
-    fh = 25
+    fh = 19
     flag = lambda w, h: "".join(f'<rect x="{w/3*j:.2f}" width="{w/3+.05:.2f}" height="{h}" fill="{q}"/>' for j, q in enumerate((NOIR, JAUNE, ROUGE)))
     rub = lambda cx, y, w: f'<rect x="{cx-w/2+.4}" y="{y+.7}" width="{w}" height="10" rx="1.2" fill="#000" opacity=".22"/><rect x="{cx-w/2}" y="{y}" width="{w}" height="10" rx="1.2" fill="{CREAM}"/>' + T(cx, y+7, 5.8, "MARQUE BELGE", PO, INK, 600, ls=.5)
-    B_front = (f'<rect width="72" height="135" fill="{base}"/><circle cx="36" cy="92" r="31" fill="{light}" opacity=".75"/>' + flag(72, fh) + f'<rect y="{fh}" width="72" height=".9" fill="{CREAM}"/>' + rub(36, 9, 56)
-        + T(36, 34, 4.4, f"{a} {b_}", PO, txt, 600, ls=.5) + nom(43.5, 8)
-        + steam(34, 73.5, 15, CREAM) + cup_white(33, 78, 42, 31) + "".join(fr(n, x, y + .5, s) for n, (x, y, s) in zip(fl, F4)) + foot(72))
+    B_front = (f'<rect width="72" height="135" fill="{base}"/><circle cx="35" cy="94" r="27" fill="{light}" opacity=".75"/>' + flag(72, fh) + f'<rect y="{fh}" width="72" height=".9" fill="{CREAM}"/>' + rub(36, 4.5, 56)
+        + ns["logo_block"](36, 23, 22) + T(36, 49.5, 4.2, f"{a} {b_}", PO, txt, 600, ls=.5) + nom(57.5, 7.4)
+        + steam(33, 80.5, 11.5, CREAM, sw=1.6) + cup_white(32.5, 84, 38, 25) + "".join(fr(n, x, y + .5, s) for n, (x, y, s) in zip(fl, F4)) + foot(72))
     B_side = (f'<rect width="{BD}" height="135" fill="{light}"/><rect width="{BD}" height="{fh}" fill="{ROUGE}"/><rect y="{fh}" width="{BD}" height=".9" fill="{CREAM}"/>'
-        + T(BD/2, 12, 6.4, "Marque belge", PF, CREAM, 700) + T(BD/2, 18.5, 3, "créatrice de thés et d'infusions", PO, CREAM, 600) + T(BD/2, 36, 6.5, "La recette", "Caveat", dark) + side(43.5, 107.5) + carte(BD/2, 74, 37)[0])
+        + T(BD/2, 9, 5.8, "Marque belge", PF, CREAM, 700) + T(BD/2, 14.5, 2.9, "créatrice de thés et d'infusions", PO, CREAM, 600) + T(BD/2, 33, 6.5, "La recette", "Caveat", dark) + side(43.5, 107.5) + carte(BD/2, 74, 37)[0])
     B_top = A_top
     out = dict(name=c["name"], defs=gb.DEFS)
     for q, f in (("A", (A_front, A_side, A_top)), ("B", (B_front, B_side, B_top))):
