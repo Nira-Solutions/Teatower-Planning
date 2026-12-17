@@ -254,7 +254,7 @@ def make(ref, i):
         e = re.sub(r"^.*?<svg[^>]*>", "", open(os.path.join(HERE, "eurofeuille.svg"), encoding="utf-8").read(), flags=re.S).rsplit("</svg>", 1)[0]
         eu = f'<svg x="18" y="132.5" width="20.2" height="13.5" viewBox="0 0 400 268">{e}</svg>' + "".join(T(18, 149 + 2.8 * j, 2.3, t, PO, INK, 600, "start") for j, t in enumerate(("BE-BIO-01", "Agriculture UE/non UE")))
         eu += T(18, 154.6, 2.3, "EU-/niet-EU-landbouw", PO, INK, 600, "start")
-    X_back = (f'<rect width="95" height="158" fill="{base}"/>' + trace(PAG["mot"], 15.5, 4.6, 23, dark) + T(91, 8, 3.8, " ".join(L), PF, dark, 700, "end") + T(91, 11.9, 2.5, " ".join(S_).replace("&", "&amp;") if "&amp;" not in " ".join(S_) else " ".join(S_), PO, dark, 600, "end")
+    X_back = (f'<rect width="95" height="158" fill="{base}"/><rect x="-1" y="-1" width="97" height="14.2" fill="{bb}"/>' + trace(PAG["mot"], 15.5, 3.4, 23, bi) + T(91, 6.6, 3.8, " ".join(L), PF, dark if BAND != "noir" else bi, 700, "end") + T(91, 10.4, 2.5, " ".join(S_).replace("&", "&amp;") if "&amp;" not in " ".join(S_) else " ".join(S_), PO, dark, 600, "end")
         + '<rect x="15.5" y="14.6" width="75.5" height="141.2" rx="2" fill="#FFFDF8"/><g transform="translate(17.5 16)">' + TL.dos(ref, dark, 71.5, 115.6) + '</g>' + eu
         + ns["ean13"](54, 132.5, 35, 22) + '<rect x="56.5" y="139.5" width="30" height="5.6" fill="#FFE600"/>' + T(71.5, 143.3, 2.9, "EAN à attribuer", PO, "#000", 600))
     # ---- piste B : le drapeau descend du dessus sur l'avant
@@ -271,7 +271,7 @@ def make(ref, i):
     for q, f in (("A", (A_front, A_side, A_top)), ("B", (B_front, B_side, B_top)), ("C", (C_front, A_side, A_top)), ("D", (D_front, D_side, D_top))):
         ns["etui"] = lambda *_, f=f: f
         out[q] = dict(front=f[0], side=f[1], top=f[2], box=ns["box_E"](0, 0, BD, N))
-    out["X"] = dict(front=X_front, side=X_side, top=X_top, back=X_back, base=base, dark=dark)
+    out["X"] = dict(front=X_front, side=X_side, top=X_top, back=X_back, base=base, dark=dark, band=bb)
     return out
 R = [make(r, i) for i, r in enumerate(("279", "735", "631", "880"))]
 css = TL.CSS + open(os.path.join(B, "fonts_local.css"), encoding="utf-8").read() + "@font-face{font-family:Poppins;font-weight:800;src:url(poppins800.woff)}"
@@ -300,6 +300,7 @@ if INSPI:
     for rf, r in zip(("279", "735", "631", "880"), R):
         x = r["X"]; pl = lambda m, w, h, s: f'<g transform="matrix({m})"><svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" overflow="hidden">{s}</svg></g>'
         art = (f'<rect x="{X0}" y="{Y0}" width="{PW}" height="{PH}" fill="{x["base"]}"/><rect x="432.5" y="379.5" width="97.9" height="95.6" fill="{x["dark"]}"/>'
+            + f'<rect x="275" y="{Y0}" width="37.5" height="{PH}" fill="{x["band"]}"/><rect x="183" y="{Y0}" width="92.2" height="{PH}" fill="{x["band"]}"/><rect x="145.5" y="474.6" width="37.6" height="65" fill="{x["band"]}"/>'
             + pl("0 -1 1 0 275 475.1", 95.6, 158, x["front"]) + pl("0 -1 1 0 275 379.5", 92, 158, x["side"]) + pl("0 -1 1 0 183 474.6", 95, 92, x["top"]) + pl("0 1 -1 0 183 380.1", 95, 158, x["back"])
             + '<path d="M217.6,479.2 H237.8 V510 L227.8,520 H217.6Z M467.3,479.2 H487.5 V510 L477.5,520 H467.3Z M13,370 H21.8 V480 H13Z" fill="#fff"/>')
         for nm, ln in (("plat", 1), ("plat_art", 0)):
