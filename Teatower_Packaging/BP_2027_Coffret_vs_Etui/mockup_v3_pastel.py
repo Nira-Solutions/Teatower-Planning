@@ -153,11 +153,12 @@ def make(ref, i):
                  "heart": "M0,2.6 C-4,-.4 -2.4,-3.4 0,-1.2 C2.4,-3.4 4,-.4 0,2.6Z", "dots": "M-2,0 l.01,0 M0,-1.4 l.01,0 M2,.2 l.01,0"}[kind]
             g += f'<path transform="translate({x} {y}) scale({s})" d="{p}" fill="none" stroke="{dark}" stroke-width="{(1.5 if kind=="dots" else .75)/s:.2f}" stroke-linecap="round" stroke-linejoin="round"/>'
         return g
-    DO = [("star", 9, 38, 1), ("loop", 13, 52, 1.1), ("ray", 6, 66, 1), ("heart" if ref == "631" else "star", 46.5, 33, .7), ("dots", 49, 56, 1), ("heart" if ref == "631" else "ray", 65.5, 66, 1), ("loop", 61, 55.5, .9)]
-    FD = {4: [(10, 84, 2.6), (19.5, 90, 1.7), (55.5, 88.5, 1.35), (64, 83.5, 2.2)], 3: [(10.5, 84.5, 2.6), (63.5, 83.5, 2.5), (54.5, 90, 1.5)], 2: [(11, 84, 3), (61.5, 85.5, 2.7)]}[len(fl)]
+    DO = [("star", 9, 36, 1), ("loop", 11.5, 47, 1), ("heart" if ref == "631" else "star", 46.5, 32, .7), ("heart" if ref == "631" else "ray", 66.5, 65, .9), ("loop", 62, 55.5, .85)]
+    FD = {4: [(8.5, 84, 2.5), (18, 90, 1.7), (56.8, 89, 1.35), (65, 84, 2.1)], 3: [(9, 84.5, 2.5), (64.5, 83.5, 2.3), (56.5, 90, 1.35)], 2: [(9.5, 84, 2.8), (62.8, 86, 2.4)]}[len(fl)]
     q1, q2 = MOTS[ref]
     D_front = (f'<rect width="72" height="135" fill="{base}"/>' + T(36, 6.6, 2.35, "MARQUE BELGE CRÉATRICE DE THÉS ET D'INFUSIONS", PO, dark, 600, ls=.12)
-        + trace(PAG["mot"], 3.5, 10, 65, dark) + doodles(DO) + pagode(31, 29, 32, dark) + cup_glass(31, 63.5, 41, 27.5)
+        + trace(PAG["mot"], 3.5, 10, 65, dark) + doodles(DO) + steam(31, 54.5, 24, "#FFFFFF", gap=9.5, sw=2.3) + cup_glass(30, 57.5, 45, 33.5)   # pagode retiree (Nicolas 17/12)
+       
         + "".join(fr(n, x, y, s) for n, (x, y, s) in zip(fl, FD)) + seal(59.5, 40, 9.4)
         + T(36, 101.5, 3.3, f"{a} {b_}", PO, dark, 600, ls=.5) + T(36, 109.3, 8, " ".join(L) if len(" ".join(L)) < 16 else L[0], PF, dark, 700)
         + (T(36, 117, 8, L[1], PF, dark, 700) if len(" ".join(L)) >= 16 else "")
