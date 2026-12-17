@@ -106,7 +106,9 @@ def make(ref, i):
         + steam(28, 61, 22, CREAM) + cup_glass(32, 66, 45, 41) + "".join(fr(n, x, y, s) for n, (x, y, s) in zip(fl, F4)) + seal(58, 50.5, 11.3) + foot(72))
     m, mh = carte(BD/2, 12, 52)
     A_side = (f'<rect width="{BD}" height="135" fill="{light}"/>' + m + T(BD/2, 64, 6.2, "Marque belge", PF, INK, 700) + T(BD/2, 69, 2.9, "créatrice de thés et d'infusions", PO, INK, 600) + side(76.5 if len(fl) > 2 else 80, 107.5))
-    A_top = f'<rect width="72" height="{BD}" fill="{dark}"/>' + seal(36, BD/2, 25)
+    # dessus : logo Teatower seul, en grand (Nicolas 17/12) ; pas de drapeau autour
+    lw, lh = 56, 56 * 1346 * .885 / 1573
+    A_top = (f'<rect width="72" height="{BD}" fill="{dark}"/><svg x="{36-lw/2}" y="{(BD-lh)/2:.2f}" width="{lw}" height="{lh:.2f}" viewBox="384 487 1573 {1346*.885:.0f}" fill="{CREAM}" style="color:{CREAM}">{gb.logo_inner}</svg>')
     # ---- piste B : le drapeau descend du dessus sur l'avant
     fh = 25
     flag = lambda w, h: "".join(f'<rect x="{w/3*j:.2f}" width="{w/3+.05:.2f}" height="{h}" fill="{q}"/>' for j, q in enumerate((NOIR, JAUNE, ROUGE)))
@@ -116,7 +118,7 @@ def make(ref, i):
         + steam(34, 73.5, 15, CREAM) + cup_white(33, 78, 42, 31) + "".join(fr(n, x, y + .5, s) for n, (x, y, s) in zip(fl, F4)) + foot(72))
     B_side = (f'<rect width="{BD}" height="135" fill="{light}"/><rect width="{BD}" height="{fh}" fill="{ROUGE}"/><rect y="{fh}" width="{BD}" height=".9" fill="{CREAM}"/>'
         + T(BD/2, 12, 6.4, "Marque belge", PF, CREAM, 700) + T(BD/2, 18.5, 3, "créatrice de thés et d'infusions", PO, CREAM, 600) + T(BD/2, 36, 6.5, "La recette", "Caveat", dark) + side(43.5, 107.5) + carte(BD/2, 74, 37)[0])
-    B_top = flag(72, BD) + rub(36, BD/2-5, 56)
+    B_top = A_top
     out = dict(name=c["name"], defs=gb.DEFS)
     for q, f in (("A", (A_front, A_side, A_top)), ("B", (B_front, B_side, B_top))):
         ns["etui"] = lambda *_, f=f: f
