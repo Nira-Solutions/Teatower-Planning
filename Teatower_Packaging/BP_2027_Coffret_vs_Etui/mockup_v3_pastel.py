@@ -8,6 +8,7 @@ import os, sys, json, math, random
 HERE = os.path.dirname(os.path.abspath(__file__)); ARG = sys.argv[1:4]; B = ARG[0]
 SRC = open(os.path.join(HERE, "mockup_bp.py"), encoding="utf-8").read().split("\nW, H = 2300, 1000")[0].replace("shade=.14", "shade=.05")
 MAP = json.load(open(os.path.join(HERE, "belgique_contour.json")))
+PAG = json.load(open(os.path.join(HERE, "pagode.json")))   # pagode extraite du logo, non modifiee
 BD, N = 76, 20
 NOIR, JAUNE, ROUGE = "#000000", "#FDDA24", "#EF3340"
 CREAM, INK = "#FFF8F2", "#1E1A18"
@@ -19,6 +20,10 @@ LIQ["880"] = ("#D2762B", "#7A3412"); TYPE["880"] = ("THÉ NOIR", "BIO")
 # V3 : fond pastel, couleur vive (dessus, textes), rayon clair, texte fonce, halo derriere la tasse
 PAL = {"279": ("#FFA6D2", "#E22B82", "#FFC9E4", "#9C0F55", "#FF6DB3"), "735": ("#FFC673", "#F5791F", "#FFE09A", "#9A3F05", "#FF9F45"),
        "631": ("#BDEBA0", "#3FA648", "#DAF6C6", "#1C5E2B", "#84D46C"), "880": ("#A8D8FF", "#2B7FE0", "#CFEAFF", "#123F85", "#64B2F7")}
+# STYLE=doux : pastels mats en aplat, texte noir, sans rayons (Nicolas 17/12 : il aime les pastels de la marque Avril)
+DOUX = os.environ.get("STYLE") == "doux"; PFX = "v4" if DOUX else "v3"
+if DOUX: PAL = {"279": ("#F9BDD0", "#F291B3", "#FBD6E2", INK, "#F291B3"), "735": ("#FBC99B", "#F6A066", "#FDE0C2", INK, "#F6A066"),
+                "631": ("#B9E0C2", "#84C899", "#D6EEDC", INK, "#84C899"), "880": ("#BCDDED", "#86BDDB", "#DAECF4", INK, "#86BDDB")}
 U = [0]
 def uid(p): U[0] += 1; return f"{p}{U[0]}"
 
@@ -32,7 +37,7 @@ def make(ref, i):
 
     def rays(cx, cy, n=14, R=190):
         g = ""
-        for k in range(n):
+        for k in range(0 if DOUX else n):
             a0 = 2 * math.pi * k / n; a1 = a0 + math.pi / n
             g += f'<path d="M{cx},{cy} L{cx+R*math.cos(a0):.2f},{cy+R*math.sin(a0):.2f} L{cx+R*math.cos(a1):.2f},{cy+R*math.sin(a1):.2f}Z" fill="{light}"/>'
         return g
@@ -103,7 +108,7 @@ def make(ref, i):
         k = uid("m"); s = w / 100; h = MAP["h"] * s
         return (f'<g transform="translate({cx-w/2:.2f} {y}) scale({s:.4f})"><clipPath id="{k}"><path d="{MAP["d"]}"/></clipPath><path d="{MAP["d"]}" fill="#000" opacity=".2" transform="translate(1.6 2.4)"/>'
             f'<g clip-path="url(#{k})"><rect width="33.5" height="100" fill="{NOIR}"/><rect x="33.3" width="33.5" height="100" fill="{JAUNE}"/><rect x="66.6" width="34" height="100" fill="{ROUGE}"/></g><path d="{MAP["d"]}" fill="none" stroke="{CREAM}" stroke-width="2.6" stroke-linejoin="round"/></g>'), h
-    def foot(w): return (f'<rect y="121" width="{w}" height="14" fill="{dark}"/>' + T(w/2, 127.6, 4.8, f"{N} INFUSETTES", PO, "#FFFFFF", 800, ls=.3) + T(w/2, 132.2, 2.8, "SOUS ENVELOPPE", PO, "#FFFFFF", 600, ls=.4))
+    def foot(w): return (f'<rect y="121" width="{w}" height="14" fill="{dark}"/>' + T(w/2, 127.6, 4.8, f"{N} INFUSETTES", PO, INK if DOUX else "#FFFFFF", 800, ls=.3) + T(w/2, 132.2, 2.8, "SOUS ENVELOPPE", PO, INK if DOUX else "#FFFFFF", 600, ls=.4))
     def nom(y, s=8.4): 
         s = min(s, 59 / (max(map(len, L)) * .6)); return T(36, y, s, L[0], PO, txt, 800, ls=-.15) + T(36, y + s * 1.04, s, L[1], PO, txt, 800, ls=-.15)
     def side(y0, y_ean=103):
@@ -119,6 +124,16 @@ def make(ref, i):
     A_side = (f'<rect width="{BD}" height="135" fill="{light}"/>' + m + T(BD/2, 64, 6.2, "Marque belge", PO, txt, 800) + T(BD/2, 69, 2.9, "créatrice de thés et d'infusions", PO, txt, 600) + side(76.5 if len(fl) > 2 else 80, 107.5))
     # dessus : logo Teatower seul, en encadre (Nicolas 17/12), aussi en haut de la face avant ; pas de drapeau autour
     A_top = f'<rect width="72" height="{BD}" fill="{pop}"/>' + ns["logo_block"](36, BD/2-16.6, 36)
+    # ---- piste C : la vapeur de la tasse devient la pagode du logo (Nicolas 17/12)
+    def pagode(cx, y, h, col):
+        x0, y0, x1, y1 = PAG["box"]; k = h / (y1 - y0)
+        return f'<path transform="translate({cx-(x0+x1)/2*k:.3f} {y-y0*k:.3f}) scale({k:.5f})" fill-rule="evenodd" fill="{col}" d="{" ".join(PAG["d"])}"/>'
+    wisp = lambda x, y, s: f'<path d="M{x},{y} c{3*s},-3 {3*s},-5 0,-8 c{-3*s},-3 {-3*s},-5 0,-8" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" opacity=".8"/>'
+    FC = {4: [(8, 110, 2.1), (17.5, 114.5, 1.5), (56.5, 113.5, 1.35), (65, 110, 1.8)], 3: [(9, 110.5, 2.1), (64, 109.5, 2), (56, 114, 1.3)], 2: [(9, 110, 2.4), (62.5, 110.5, 2.3)]}[len(fl)]
+    C_front = (f'<rect width="72" height="135" fill="{base}"/>' + rays(33, 80) + f'<circle cx="33" cy="80" r="33" fill="{pop}"/>'
+        + ns["logo_block"](36, 4, 15) + T(36, 24.2, 4.5, f"{a} {b_}", PO, txt, 800, ls=.4) + nom(32.5, 9)
+        + wisp(16, 76, 1) + wisp(43, 76, -1) + pagode(29.5, 46.5, 34, "#FFFFFF") + cup_glass(29.5, 81, 42, 28.5)
+        + "".join(fr(n, x, y, s) for n, (x, y, s) in zip(fl, FC)) + seal(60, 60, 9.6) + foot(72))
     # ---- piste B : le drapeau descend du dessus sur l'avant
     fh = 19
     flag = lambda w, h: "".join(f'<rect x="{w/3*j:.2f}" width="{w/3+.05:.2f}" height="{h}" fill="{q}"/>' for j, q in enumerate((NOIR, JAUNE, ROUGE)))
@@ -130,7 +145,7 @@ def make(ref, i):
         + T(BD/2, 9, 5.8, "Marque belge", PO, CREAM, 800) + T(BD/2, 14.5, 2.9, "créatrice de thés et d'infusions", PO, CREAM, 600) + T(BD/2, 33, 6.5, "La recette", "Caveat", dark) + side(43.5, 107.5) + carte(BD/2, 74, 37)[0])
     B_top = A_top
     out = dict(name=c["name"], defs=gb.DEFS)
-    for q, f in (("A", (A_front, A_side, A_top)), ("B", (B_front, B_side, B_top))):
+    for q, f in (("A", (A_front, A_side, A_top)), ("B", (B_front, B_side, B_top)), ("C", (C_front, A_side, A_top))):
         ns["etui"] = lambda *_, f=f: f
         out[q] = dict(front=f[0], side=f[1], top=f[2], box=ns["box_E"](0, 0, BD, N))
     return out
@@ -143,8 +158,8 @@ def page(nm, W, H, body):
     open(os.path.join(B, nm), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">{HEAD}<rect width="{W}" height="{H}" fill="url(#bg)"/>{body}</svg></body></html>')
 def flat(r, svg, w, x, y, k): return f'<rect x="{x+10}" y="{y+14}" width="{w*k}" height="{135*k}" fill="#3a2a22" opacity=".16" filter="url(#blur)"/><svg x="{x}" y="{y}" width="{w*k}" height="{135*k}" viewBox="0 0 {w} 135" overflow="hidden">{r["defs"]}{svg}</svg>'
 NOTE = "72 × 76 × 135 mm · maquette de travail, pas un BAT"
-for q in "AB":
-    page(f"v3_{q}_boites.html", 2300, 1000, "".join(f'<g transform="translate({70+i*555} 770) scale(1.28)">{r[q]["box"]}</g>' + lab(325+i*555, 915, r["name"]) for i, r in enumerate(R)) + lab(1150, 972, NOTE, 19, 400))
+for q in "ABC":
+    page(f"{PFX}_{q}_boites.html", 2300, 1000, "".join(f'<g transform="translate({70+i*555} 770) scale(1.28)">{r[q]["box"]}</g>' + lab(325+i*555, 915, r["name"]) for i, r in enumerate(R)) + lab(1150, 972, NOTE, 19, 400))
     r = R[0]
-    page(f"v3_{q}_zoom.html", 1700, 1120, flat(r, r[q]["front"], 72, 90, 60, 7.2) + flat(r, r[q]["side"], BD, 740, 60, 7.2) + flat(R[3], R[3][q]["front"], 72, 1400, 60, 3.6) + flat(R[2], R[2][q]["front"], 72, 1400, 580, 3.6))
+    page(f"{PFX}_{q}_zoom.html", 1700, 1120, flat(r, r[q]["front"], 72, 90, 60, 7.2) + flat(r, r[q]["side"], BD, 740, 60, 7.2) + flat(R[3], R[3][q]["front"], 72, 1400, 60, 3.6) + flat(R[2], R[2][q]["front"], 72, 1400, 580, 3.6))
 print("ok")
