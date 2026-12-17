@@ -21,4 +21,4 @@ for i, (r, n) in enumerate(N.items()):
     ImageDraw.floodfill(m, (1, 1), 255); ImageDraw.floodfill(m, (W-2, 2), 255); m = m.point(lambda v: 0 if v == 255 else 255).filter(ImageFilter.GaussianBlur(.8))
     x, y = 100 + (i % 2)*(W+100), 130 + (i//2)*(Hh+150); sh = Image.new("L", (W, Hh), 0); sh.paste(m); sh = sh.filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v*.22)); P.paste("#5A4036", (x+8, y+14), sh); P.paste(im, (x, y), m)
     d.text((x+60, y+40), n.replace("_", " ").replace("Peche", "Pêche").replace("The des", "Thé des"), font=f, fill="#3A2A22")
-P.save(os.path.join(H, "V7_Boites_x20_a_plat.png"), optimize=True); print(P.size)
+P.save(os.path.join(H, "V8_Boites_x20_a_plat.png"), optimize=True); print(P.size)

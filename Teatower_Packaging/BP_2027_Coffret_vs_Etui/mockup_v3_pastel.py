@@ -4,7 +4,7 @@ Piste A « Le cachet » : tasse en verre, grand cachet rond belge, carte de Belg
 Piste B « Le drapeau » : tasse blanche, drapeau qui descend du dessus de la boite sur la face avant.
 Regles : drapeau jamais dans le logo, pas de lisere tricolore en bas, « Marque belge » et jamais « the belge ».
 Usage : mockup_v3_pastel.py <dossier_build> <logo.svg> <sources_top8>"""
-import os, sys, json, math, random
+import os, sys, json, math, random, re
 HERE = os.path.dirname(os.path.abspath(__file__)); ARG = sys.argv[1:4]; B = ARG[0]
 SRC = open(os.path.join(HERE, "mockup_bp.py"), encoding="utf-8").read().split("\nW, H = 2300, 1000")[0].replace("shade=.14", "shade=.05")
 MAP = json.load(open(os.path.join(HERE, "belgique_contour.json")))
@@ -34,6 +34,7 @@ MOTS = {"279": ("Comme un goûter chez elle,", "sans devoir débarrasser."), "73
         "631": ("À partager.", "Ou pas."), "880": ("L'Earl Grey qui a mis", "sa belle chemise bleue."), "832": ("", "")}
 # saveurs d'abord, nom du produit ensuite (Nicolas 17/12)
 SAV = {"279": ("Fraise, mûre,", "cassis, framboise"), "735": ("Pêche",), "631": ("Fraise, rose", "& lavande"), "880": ("Bergamote", "& bleuet"), "832": ("",)}
+sys.path.insert(0, HERE); import textes_legaux as TL
 U = [0]
 def uid(p): U[0] += 1; return f"{p}{U[0]}"
 
@@ -195,17 +196,41 @@ def make(ref, i):
     Xo = [("star", 10, 36, 1.1), ("loop", 12, 48, 1.1), ("heart" if ref == "631" else "star", 63, 33, .8), ("heart" if ref == "631" else "ray", 89, 62, 1), ("loop", 83, 56, .9)]
     XF = {4: [(13, 75, 3.8), (26.5, 82, 2.2), (71, 82.5, 1.8), (81, 73, 3.2)], 3: [(14, 75, 4), (80.5, 71.5, 3.4), (74, 83, 1.3)], 2: [(16, 74, 4.6), (79, 79, 3.4)]}[len(fl)]
     xs = {"279": 9.2, "735": 17, "631": 10, "880": 10.2}.get(ref, 9); x1 = 95.4 + (xs * .95 if len(S_) > 1 else 14.6)
+    # V8 : regles du BP etiquettes (denomination « aromatise », FR / NL / EN, quantite au recto, dessins = ingredients de la recette)
+    tl = TL.D[ref] if ref in TL.D else TL.D["279"]
+    def ic(n, x, y, s):
+        if n == "Souci": return f'<g style="filter:none">{fr("Bleuet", x, y, s)}</g>'.replace("#3F6FD6", "#F58A1F").replace("#2C52A8", "#C9590A").replace("#26398A", "#8A3A08").replace("#7D98F0", "#FFC25A")
+        if n != "Rooibos vert": return fr(n, x, y, s)
+        g = ""
+        for a0, l0 in ((-32, 7), (0, 8.8), (30, 7.4)):
+            g += f'<g transform="rotate({a0} 0 4)"><path d="M0,4.2 V{4.2-l0}" stroke="#6F8F33" stroke-width=".4" stroke-linecap="round"/>' + "".join(f'<path d="M0,{2.6-k*.62:.2f} l{q*.62:.2f},-1.75" stroke="{("#7FA83C", "#5E8A2E")[k % 2]}" stroke-width=".42" stroke-linecap="round"/>' for k in range(int((l0-1.6)/.62)) for q in (-1, 1)) + '</g>'
+        return f'<g transform="translate({x} {y}) scale({s})">{g}</g>'
+    S_ = tl.get("saveurs", S_); xs = tl.get("taille", xs); dz = tl.get("dessins", fl)
+    if ref == "735": XF = [(15.5, 70, 3.2), (80.5, 73.5, 3.5)]
+    if ref == "631": XF = [(14, 75, 4), (26.5, 81, 2.2), (78.5, 79, 1.75), (84, 69, 2.7)]
+    xs = min(xs, 9.7) if len(S_) > 1 else xs; Xo = Xo[:3] + Xo[4:] if ref == "631" else Xo
+    x1 = 105.4 if len(S_) > 1 else 110.6
     X_front = (f'<rect width="95" height="158" fill="{base}"/>' + T(47.5, 7.4, 3, "MARQUE BELGE CRÉATRICE DE THÉS ET D'INFUSIONS", PO, dark, 600, ls=.18) + trace(PAG["mot"], 6.5, 10.6, 82, dark)
-        + doodles(Xo) + steam(43, 52.5, 21, "#FFFFFF", gap=11, sw=2.6) + cup_glass(43, 55, 52, 30.5) + "".join(fr(n, x, y, s) for n, (x, y, s) in zip(fl, XF)) + seal(79.5, 41, 10.8)
-        + T(47.5, 95, 3.8, f"{a} {b_}", PO, dark, 600, ls=.6) + "".join(T(47.5, x1 + j * xs * 1.06, xs, m, PO, dark, 800, ls=-.15) for j, m in enumerate(S_))
-        + T(47.5, 121.6, 5, " ".join(L), PF, dark, 700)
+        + doodles(Xo) + steam(43, 52.5, 21, "#FFFFFF", gap=11, sw=2.6) + cup_glass(43, 55, 52, 30.5) + "".join(ic(n, x, y, s) for n, (x, y, s) in zip(dz, XF)) + seal(79.5, 41, 10.8)
+        + T(47.5, 93.4, 3.5, tl["nom"][0].upper(), PO, dark, 800, ls=.3) + T(47.5, 96.9, 2.45, f'{tl["nom"][1]} / {tl["nom"][2]}', PO, dark, 600)
+        + "".join(T(47.5, x1 + j * xs * 1.04, xs, m, PO, dark, 800, ls=-.15) for j, m in enumerate(S_))
+        + T(47.5, 119.5 if len(S_) > 1 else 117.8, 2.7, tl["saveurs_nl"].replace("&", "&amp;"), PO, dark, 600) + T(47.5, 123.8, 4.3, " ".join(L), PF, dark, 700)
+        + T(5.5, 127.2, 2.4, "20 × 2 g", PO, dark, 600, "start") + T(5.5, 130.9, 4, "40 g ℮", PO, dark, 800, "start") + T(89.5, 127.6, 2.4, tl["theine"][0], PO, dark, 600, "end") + T(89.5, 130.7, 2.4, tl["theine"][1], PO, dark, 600, "end")
         + f'<rect x="-1" y="132" width="97" height="28" fill="{dark}"/>' + T(5.5, 152.4, 20, f"×{N}", PO, base, 800, "start", ls=-.5) + picto(51.5, 139.6, 14, 12.4, base, dark)
         + T(62, 143.4, 5, "Infusettes", PO, base, 800, "start") + T(62, 148.6, 5, "pyramides", PO, base, 800, "start") + T(62, 153, 3.4, "sous enveloppe", PO, base, 600, "start"))
-    X_side = (f'<rect width="92" height="158" fill="{base}"/>' + carte(46, 11, 66)[0] + T(46, 78, 9, "Marque belge", PF, dark, 700) + T(46, 84.4, 3.4, "créatrice de thés et d'infusions", PO, dark, 600)
-        + "".join(fr(n, 20, 95 + 9.2 * j, 1.2) + T(30, 97.2 + 9.2 * j, 6.6, n, PO, dark, 800, "start") for j, n in enumerate(fl)) + T(46, 143, 4.6, q1, PF, dark, 500, it=True) + T(46, 149, 4.6, q2, PF, dark, 500, it=True))
+    li = [c if len(c) == 3 else (c[0], *c) for c in tl["cote"]]
+    X_side = (f'<rect width="92" height="158" fill="{base}"/>' + carte(46, 9, 62)[0] + T(46, 72.5, 9, "Marque belge", PF, dark, 700) + T(46, 78.4, 3.4, "créatrice de thés et d'infusions", PO, dark, 600)
+        + "".join((ic(n, 20, 90.6 + 12 * j, 1.2) if n else "") + T(30, 91.4 + 12 * j, 6.4, a1, PO, dark, 800, "start") + T(30, 95.3 + 12 * j, 3, b1, PO, dark, 600, "start") for j, (n, a1, b1) in enumerate(li)) + T(46, 143, 4.6, q1, PF, dark, 500, it=True) + T(46, 149, 4.6, q2, PF, dark, 500, it=True))
     X_top = f'<rect width="95" height="92" fill="{base}"/>' + ns["logo_block"](47.5, 24, 44)
-    X_back = (f'<rect width="95" height="158" fill="{base}"/>' + trace(PAG["mot"], 24, 9, 47, dark) + T(47.5, 29, 5, " ".join(L), PF, dark, 700) + T(47.5, 35, 3.3, ", ".join(fl), PO, dark, 600)
-        + '<rect x="17" y="42" width="66" height="72" rx="2.5" fill="#FFFDF8"/>' + T(50, 70, 3.6, "Zone textes légaux FR / NL / EN", PO, INK, 600) + T(50, 77, 2.9, "ingrédients, allergènes, préparation,", PO, INK, 400) + T(50, 81.5, 2.9, "poids net, lot, DDM, tri", PO, INK, 400) + ns["ean13"](30.5, 121, 34, 24))
+    # dos : encoche de pouce a gauche (u < 13, v 66-92), panneau blanc 15.5-91, bas : eurofeuille (bio) + emplacement EAN
+    eu = ""
+    if tl["bio"]:
+        e = re.sub(r"^.*?<svg[^>]*>", "", open(os.path.join(HERE, "eurofeuille.svg"), encoding="utf-8").read(), flags=re.S).rsplit("</svg>", 1)[0]
+        eu = f'<svg x="18" y="132.5" width="20.2" height="13.5" viewBox="0 0 400 268">{e}</svg>' + "".join(T(18, 149 + 2.8 * j, 2.3, t, PO, INK, 600, "start") for j, t in enumerate(("BE-BIO-01", "Agriculture UE/non UE")))
+        eu += T(18, 154.6, 2.3, "EU-/niet-EU-landbouw", PO, INK, 600, "start")
+    X_back = (f'<rect width="95" height="158" fill="{base}"/>' + trace(PAG["mot"], 15.5, 4.6, 23, dark) + T(91, 8, 3.8, " ".join(L), PF, dark, 700, "end") + T(91, 11.9, 2.5, " ".join(S_).replace("&", "&amp;") if "&amp;" not in " ".join(S_) else " ".join(S_), PO, dark, 600, "end")
+        + '<rect x="15.5" y="14.6" width="75.5" height="141.2" rx="2" fill="#FFFDF8"/><g transform="translate(17.5 16)">' + TL.dos(ref, dark, 71.5, 115.6) + '</g>' + eu
+        + ns["ean13"](54, 132.5, 35, 22) + '<rect x="56.5" y="139.5" width="30" height="5.6" fill="#FFE600"/>' + T(71.5, 143.3, 2.9, "EAN à attribuer", PO, "#000", 600))
     # ---- piste B : le drapeau descend du dessus sur l'avant
     fh = 19
     flag = lambda w, h: "".join(f'<rect x="{w/3*j:.2f}" width="{w/3+.05:.2f}" height="{h}" fill="{q}"/>' for j, q in enumerate((NOIR, JAUNE, ROUGE)))
@@ -223,7 +248,7 @@ def make(ref, i):
     out["X"] = dict(front=X_front, side=X_side, top=X_top, back=X_back, base=base, dark=dark)
     return out
 R = [make(r, i) for i, r in enumerate(("279", "735", "631", "880"))]
-css = open(os.path.join(B, "fonts_local.css"), encoding="utf-8").read() + "@font-face{font-family:Poppins;font-weight:800;src:url(poppins800.woff)}"
+css = TL.CSS + open(os.path.join(B, "fonts_local.css"), encoding="utf-8").read() + "@font-face{font-family:Poppins;font-weight:800;src:url(poppins800.woff)}"
 if INSPI: lab_bg = ('#FFE3EC', '#F9BFD0')
 else: lab_bg = ('#FBF7F2', '#E9DFD5')
 HEAD = '''<defs><radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#FBF7F2"/><stop offset="1" stop-color="#E9DFD5"/></radialGradient>
@@ -241,7 +266,7 @@ if INSPI:
     # 1. textures pour le rendu 3D (20 px/mm), avec la predecoupe en filigrane sur la face
     perf = '<g fill="none" stroke="#000" stroke-opacity=".28" stroke-width=".3"><path d="M0,132 H40 M55,132 H95" stroke-dasharray="2.4 1.2"/><path d="M40,132 A7.5,7.5 0 0 1 55,132"/></g>'
     for rf, r in zip(("279", "735", "631", "880"), R):
-        for nm, w, h in (("front", 95, 158), ("side", 92, 158), ("top", 95, 92)):
+        for nm, w, h in (("front", 95, 158), ("side", 92, 158), ("top", 95, 92), ("back", 95, 158)):
             open(os.path.join(B, f"tex_{rf}_{nm}.html"), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="{w*20}" height="{h*20}" viewBox="0 0 {w} {h}">{r["defs"]}{r["X"][nm]}{perf if nm == "front" else ""}</svg></body></html>')
     # 2. mise a plat sur le gabarit x20 (gabarit_x20.json, en mm), page PDF a l'echelle 1:1
     G = json.load(open(os.path.join(HERE if "HERE" in globals() else os.path.dirname(os.path.abspath(__file__)), "Boite_x20_semi_auto", "gabarit_x20.json")))
