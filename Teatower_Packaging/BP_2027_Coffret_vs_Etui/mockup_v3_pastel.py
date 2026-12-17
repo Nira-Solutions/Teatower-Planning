@@ -57,6 +57,10 @@ def make(ref, i):
         return g
     def tag(x, y, w, rot):
         """etiquette papier de l'infusette : logo Teatower seul, agrafe en haut ; (x,y) = point d'accroche du fil"""
+        if INSPI:     # vraie etiquette Teatower : carree, noire, logo blanc (Nicolas 17/12)
+            lw = w * .78; lh = lw * 1346 * .885 / 1573
+            return (f'<g transform="translate({x} {y}) rotate({rot})"><rect x="{-w/2+.9:.2f}" y="1.1" width="{w:.2f}" height="{w:.2f}" rx=".5" fill="#000" opacity=".22"/><rect x="{-w/2:.2f}" y="0" width="{w:.2f}" height="{w:.2f}" rx=".5" fill="#000000"/>'
+                f'<svg x="{-lw/2:.2f}" y="{(w-lh)/2:.2f}" width="{lw:.2f}" height="{lh:.2f}" viewBox="384 487 1573 {1346*.885:.0f}" fill="#FFFFFF" style="color:#FFFFFF">{gb.logo_inner}</svg></g>')
         h = w * 1.06; cut = w * .16; lw = w * .78; lh = lw * 1346 * .885 / 1573
         shape = f'M{-w/2+cut:.2f},0 L{w/2-cut:.2f},0 L{w/2:.2f},{cut:.2f} L{w/2:.2f},{h:.2f} L{-w/2:.2f},{h:.2f} L{-w/2:.2f},{cut:.2f}Z'
         return (f'<g transform="translate({x} {y}) rotate({rot})"><path d="{shape}" transform="translate(.9 1.1)" fill="#000" opacity=".22"/><path d="{shape}" fill="#FFFDF8" stroke="#CDBBA3" stroke-width=".3"/>'
