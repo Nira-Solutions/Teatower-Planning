@@ -32,6 +32,8 @@ if INSPI:
            "631": ("#A8E29B", "#5A2A9C", "#CBF0C2", "#5A2A9C", "#A8E29B"), "880": ("#9DD0F7", "#1B3FB5", "#C6E4FB", "#1B3FB5", "#9DD0F7")}
 MOTS = {"279": ("Comme un goûter chez elle,", "sans devoir débarrasser."), "735": ("Un soir de fin d'été,", "à boire en chaussettes."),
         "631": ("À partager.", "Ou pas."), "880": ("L'Earl Grey qui a mis", "sa belle chemise bleue."), "832": ("", "")}
+# saveurs d'abord, nom du produit ensuite (Nicolas 17/12)
+SAV = {"279": ("Fraise, mûre,", "cassis, framboise"), "735": ("Pêche",), "631": ("Fraise, rose", "& lavande"), "880": ("Bergamote", "& bleuet"), "832": ("",)}
 U = [0]
 def uid(p): U[0] += 1; return f"{p}{U[0]}"
 
@@ -86,15 +88,15 @@ def make(ref, i):
         hx = cx + hw
         g += f'<path d="M{hx-1.2:.2f},{ry+H*.2:.2f} C{hx+11:.2f},{ry+H*.12:.2f} {hx+9.5:.2f},{ry+H*.76:.2f} {hx-5:.2f},{ry+H*.72:.2f}" fill="none" stroke="#FFFFFF" stroke-width="3.4" opacity=".92"/><path d="M{hx-1.2:.2f},{ry+H*.2:.2f} C{hx+11:.2f},{ry+H*.12:.2f} {hx+9.5:.2f},{ry+H*.76:.2f} {hx-5:.2f},{ry+H*.72:.2f}" fill="none" stroke="{light}" stroke-width="1.5"/>'
         g += f'<path d="{body(0, ry)} Z" fill="#FFFFFF" opacity=".5"/><path d="{body(1.5, s)} Z" fill="url(#{k})"/>'
-        bx = cx - W * .2
-        g += f'<g clip-path="url(#{k}c)">{bag(bx, s+3.2, W*.4, H*.62)}</g>'
+        bx = cx - W * (.08 if INSPI else .2); bw_ = W * (.5 if INSPI else .4)
+        g += f'<g clip-path="url(#{k}c)">{bag(bx, s+3.2, bw_, H*.62)}</g>'
         g += f'<ellipse cx="{cx}" cy="{s:.2f}" rx="{hw-1.5:.2f}" ry="{e*.9:.2f}" fill="{l1}"/><ellipse cx="{cx}" cy="{s:.2f}" rx="{hw-1.5:.2f}" ry="{e*.9:.2f}" fill="#fff" opacity=".28"/>'
         g += f'<path d="{body(0, ry)}" fill="none" stroke="#FFFFFF" stroke-width="1"/><ellipse cx="{cx}" cy="{ry}" rx="{hw}" ry="{e:.2f}" fill="#fff" fill-opacity=".22" stroke="#FFFFFF" stroke-width="1.1"/>'
         g += f'<path d="M{cx-hw+3.4:.2f},{ry+H*.3:.2f} C{cx-hw+3.6:.2f},{ry+H*.55:.2f} {cx-hw+5.4:.2f},{ry+H*.72:.2f} {cx-hw+7.6:.2f},{ry+H*.83:.2f}" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>'
         # fil : du sachet, par-dessus le bord avant, puis etiquette
-        rx = cx + W * .2; rim = ry + e * math.sqrt(max(0, 1 - (.4) ** 2))
+        q_ = .29 if INSPI else .2; rx = cx + W * q_; rim = ry + e * math.sqrt(max(0, 1 - (2*q_) ** 2))   # petite etiquette (Nicolas 17/12)
         g += f'<path d="M{bx:.2f},{s+3.4:.2f} C{bx+1:.2f},{s-2:.2f} {rx-5:.2f},{ry-1.5:.2f} {rx:.2f},{rim:.2f} L{rx+.6:.2f},{ry+H*.34:.2f}" fill="none" stroke="#FFFFFF" stroke-width=".7" stroke-linecap="round"/>'
-        return g + tag(rx + .6, ry + H * .31, W * .5, -5)
+        return g + tag(rx + .6, ry + H * .33, W * (.27 if INSPI else .5), -5)
 
     def cup_white(cx, ry, W, H):
         k = uid("w"); e = W * .1; b = ry + H; hw, bw = W / 2, W * .27
@@ -158,17 +160,17 @@ def make(ref, i):
             g += f'<path transform="translate({x} {y}) scale({s})" d="{p}" fill="none" stroke="{dark}" stroke-width="{(1.5 if kind=="dots" else .75)/s:.2f}" stroke-linecap="round" stroke-linejoin="round"/>'
         return g
     DO = [("star", 9, 36, 1), ("loop", 11.5, 47, 1), ("heart" if ref == "631" else "star", 46.5, 32, .7), ("heart" if ref == "631" else "ray", 66.5, 65, .9), ("loop", 62, 55.5, .85)]
-    FD = {4: [(8.5, 84, 2.5), (18, 90, 1.7), (56.8, 89, 1.35), (65, 84, 2.1)], 3: [(9, 84.5, 2.5), (64.5, 83.5, 2.3), (56.5, 90, 1.35)], 2: [(9.5, 84, 2.8), (62.8, 86, 2.4)]}[len(fl)]
     q1, q2 = MOTS[ref]
+    FD = {4: [(10, 80, 3.3), (20.5, 87.5, 2.1), (56.5, 87.5, 1.6), (63.5, 78.5, 2.8)], 3: [(11, 81, 3.5), (62.5, 78, 3.2), (56.5, 90, 1.5)], 2: [(12.5, 80, 4.1), (60.5, 84, 3.1)]}[len(fl)]
+    S_ = SAV[ref]; fs = {"279": 7.4, "735": 15, "631": 8.5, "880": 8.6}.get(ref, 8); y1 = 99 + (fs * .9 if len(S_) > 1 else 14)
     D_front = (f'<rect width="72" height="135" fill="{base}"/>' + T(36, 6.6, 2.35, "MARQUE BELGE CRÉATRICE DE THÉS ET D'INFUSIONS", PO, dark, 600, ls=.12)
-        + trace(PAG["mot"], 3.5, 10, 65, dark) + doodles(DO) + steam(31, 54.5, 24, "#FFFFFF", gap=9.5, sw=2.3) + cup_glass(30, 57.5, 45, 33.5)   # pagode retiree (Nicolas 17/12)
-       
+        + trace(PAG["mot"], 3.5, 10, 65, dark) + doodles(DO) + steam(32, 54.5, 23, "#FFFFFF", gap=9, sw=2.3) + cup_glass(32, 57.5, 41, 31)
         + "".join(fr(n, x, y, s) for n, (x, y, s) in zip(fl, FD)) + seal(59.5, 40, 9.4)
-        + T(36, 101.5, 3.3, f"{a} {b_}", PO, dark, 600, ls=.5) + T(36, 109.3, 8, " ".join(L) if len(" ".join(L)) < 16 else L[0], PF, dark, 700)
-        + (T(36, 117, 8, L[1], PF, dark, 700) if len(" ".join(L)) >= 16 else "")
-        + "".join(T(36, (122 if len(" ".join(L)) >= 16 else 116) + 4 * j, 3.3, m, PF, dark, 500, it=True) for j, m in enumerate((q1, q2)))
-        + T(36, 131.6, 2.7, f"{N} INFUSETTES SOUS ENVELOPPE", PO, dark, 800, ls=.3))
-    D_side = (f'<rect width="{BD}" height="135" fill="{base}"/>' + carte(BD/2, 10, 56)[0] + T(BD/2, 66, 7.6, "Marque belge", PF, dark, 700) + T(BD/2, 71.2, 2.9, "créatrice de thés et d'infusions", PO, dark, 600) + side(78 if len(fl) > 2 else 82, 107.5))
+        + T(36, 98.6, 3.3, f"{a} {b_}", PO, dark, 600, ls=.5)
+        + "".join(T(36, y1 + j * fs * 1.09, fs, m, PO, dark, 800, ls=-.15) for j, m in enumerate(S_))
+        + T(36, 122.3, 4.5, " ".join(L), PF, dark, 700) + T(36, 126.4, 2.5, f"{q1} {q2}", PF, dark, 500, it=True)
+        + T(36, 131.8, 2.7, f"{N} INFUSETTES SOUS ENVELOPPE", PO, dark, 800, ls=.3))
+    D_side = (f'<rect width="{BD}" height="135" fill="{base}"/>' + carte(BD/2, 10, 56)[0] + T(BD/2, 66, 7.6, "Marque belge", PF, dark, 700) + T(BD/2, 71.2, 2.9, "créatrice de thés et d'infusions", PO, dark, 600) + "".join(fr(n, 14, 78.5 + 7.8 * j, 1) + T(22.5, 80.4 + 7.8 * j, 5.6, n, PO, dark, 800, "start") for j, n in enumerate(fl)) + ns["ean13"](BD/2-17, 109.5, 34, 23))
     D_top = f'<rect width="72" height="{BD}" fill="{base}"/>' + ns["logo_block"](36, BD/2-16.6, 36)
     # ---- piste B : le drapeau descend du dessus sur l'avant
     fh = 19
@@ -200,4 +202,8 @@ for q in ("D" if INSPI else "ABC"):
     page(f"{PFX}_{q}_boites.html", 2300, 1000, "".join(f'<g transform="translate({70+i*555} 770) scale(1.28)">{r[q]["box"]}</g>' + lab(325+i*555, 915, r["name"]) for i, r in enumerate(R)) + lab(1150, 972, NOTE, 19, 400))
     r = R[0]
     page(f"{PFX}_{q}_zoom.html", 1700, 1120, flat(r, r[q]["front"], 72, 90, 60, 7.2) + flat(r, r[q]["side"], BD, 740, 60, 7.2) + flat(R[3], R[3][q]["front"], 72, 1400, 60, 3.6) + flat(R[2], R[2][q]["front"], 72, 1400, 580, 3.6))
+if INSPI:     # faces a plat pour le rendu 3D (rendu_blender.py), 20 px/mm
+    for rf, r in zip(("279", "735", "631", "880"), R):
+        for nm, w, h in (("front", 72, 135), ("side", BD, 135), ("top", 72, BD)):
+            open(os.path.join(B, f"tex_{rf}_{nm}.html"), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="{w*20}" height="{h*20}" viewBox="0 0 {w} {h}">{r["defs"]}{r["D"][nm]}</svg></body></html>')
 print("ok")
