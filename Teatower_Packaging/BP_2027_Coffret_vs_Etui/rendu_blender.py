@@ -59,27 +59,57 @@ def lampe(loc, cible, size, power, col="#FFFFFF"):
     l = bpy.data.lights.new("l", "AREA"); l.size = size; l.energy = power; l.color = lin(col)[:3]; o = bpy.data.objects.new("l", l); C.objects.link(o); o.location = loc; o.rotation_euler = (Vector(cible)-Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 def camera(loc, cible, mm, focus, fstop):
     c = bpy.data.cameras.new("c"); c.lens = mm; c.clip_end = 2000; c.dof.use_dof = True; c.dof.focus_distance = focus; c.dof.aperture_fstop = fstop; o = bpy.data.objects.new("c", c); C.objects.link(o); o.location = loc; o.rotation_euler = (Vector(cible)-Vector(loc)).to_track_quat("-Z", "Y").to_euler(); S.camera = o
+def sachet(base, a, rz):
+    """infusette pyramide : voile transparent, 4 soudures, feuilles et fruits visibles dedans ; rend le sommet"""
+    R = a/math.sqrt(3); h = a*math.sqrt(2/3); V = [Vector((R*math.cos(math.radians(rz+k)), R*math.sin(math.radians(rz+k)), 0)) for k in (-90, 30, 150)] + [Vector((0, 0, h))]
+    voile = mat("voile", "#FFF8EC", rough=.5); voile.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = .3
+    me = bpy.data.meshes.new("pyramide"); bm = bmesh.new(); v = [bm.verts.new(p) for p in V]; [bm.faces.new([v[i] for i in f]) for f in ((0, 1, 3), (1, 2, 3), (2, 0, 3), (2, 1, 0))]
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=6, use_grid_fill=True); bm.to_mesh(me); add(me, base, 0, [voile], smooth=False)
+    blanc = mat("soudure", "#FFFFFF", rough=.6); up = []
+    for i, k in ((0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3)):
+        cu = bpy.data.curves.new("s", "CURVE"); cu.dimensions = "3D"; cu.bevel_depth = .035; sp = cu.splines.new("POLY"); sp.points.add(1); sp.points[0].co = (*V[i], 1); sp.points[1].co = (*V[k], 1); cu.materials.append(blanc); o = bpy.data.objects.new("s", cu); C.objects.link(o); o.location = base
+    import random; rn = random.Random(7); feuilles = [mat("f1", "#5B1420", rough=.7), mat("f2", "#8C1F2E", rough=.7), mat("f3", "#3A2418", rough=.8), mat("f4", "#C8553A", rough=.7), mat("f5", "#6F7A35", rough=.8)]
+    for n in range(420):
+        w = [-math.log(rn.random()) for _ in range(4)]; w[3] *= .42; tot = sum(w); p = sum((V[q]*(w[q]/tot) for q in range(4)), Vector()); p = p*.9 + Vector((0, 0, h*.028))
+        me = bpy.data.meshes.new("feuille"); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1); L_ = rn.uniform(.08, .17); bmesh.ops.scale(bm, verts=bm.verts, vec=(L_, L_*rn.uniform(.3, .6), L_*rn.uniform(.2, .45))); bm.to_mesh(me)
+        o = add(me, Vector(base)+p, 0, [feuilles[min(4, int(rn.random()**1.4*5))]]); o.rotation_euler = [rn.uniform(0, 6.28) for _ in range(3)]
+    return Vector(base)+V[3]
 def tasse(x, y, z, rz):
     """tasse en verre, the, infusette dedans, fil par-dessus le bord, etiquette carree noire"""
     L = (x, y, z); blanc = mat("porcelaine", "#FFFDF8", rough=.18, coat=.4); verre = mat("verre", "#FFFFFF", rough=0, trans=1, ior=1.47)
     tour([(0, 0), (4.2, 0), (4.6, .1), (7.2, .95), (7.35, 1.05), (7.2, 1.12), (4.4, .4), (0, .35)], L, blanc)
     tour([(0, .4), (2.4, .4), (3.0, .55), (3.75, 1.9), (4.1, 4.2), (4.2, 6.6), (4.12, 6.72), (4.02, 6.6), (3.92, 4.2), (3.57, 2.0), (2.85, .8), (2.3, .7), (0, .7)], L, verre)
     the = mat("the", "#C8461E", rough=0, trans=1, ior=1.33); nt = the.node_tree; the.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (1, 1, 1, 1)
-    ab = nt.nodes.new("ShaderNodeVolumeAbsorption"); ab.inputs["Color"].default_value = lin("#F07A3C"); ab.inputs["Density"].default_value = .62; nt.links.new(ab.outputs[0], nt.nodes["Material Output"].inputs["Volume"])
+    ab = nt.nodes.new("ShaderNodeVolumeAbsorption"); ab.inputs["Color"].default_value = lin("#F07A3C"); ab.inputs["Density"].default_value = .38; nt.links.new(ab.outputs[0], nt.nodes["Material Output"].inputs["Volume"])
     tour([(0, .69), (2.3, .69), (2.86, .79), (3.58, 1.99), (3.93, 4.2), (3.985, 5.4), (0, 5.4)], L, the)
     fil([(0, -3.85, 5.6), (0, -5.0, 6.1), (0, -6.5, 5.2), (0, -6.5, 3.2), (0, -5.1, 2.0), (0, -3.7, 2.2)], .34, L, verre, rz + 90)
-    # infusette immergee
-    me = bpy.data.meshes.new("sachet"); bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=24, y_segments=24, size=1); bmesh.ops.scale(bm, verts=bm.verts, vec=(1.15, 1.45, 1)); up = bm.verts[:]
-    for v in bm.verts: v.co.z = .42*(max(0, 1-(v.co.x/1.15)**2)*max(0, 1-(v.co.y/1.45)**2))**.6
-    g = bmesh.ops.duplicate(bm, geom=bm.faces[:]+bm.edges[:]+bm.verts[:]); [setattr(e.co, "z", -e.co.z) for e in g["geom"] if isinstance(e, bmesh.types.BMVert)]; bm.to_mesh(me)
-    o = add(me, (x-.8, y-1.7, z+3.3), 0, [mat("papier", "#FFF3E0", rough=.8)], smooth=True); o.rotation_euler = (math.radians(78), math.radians(6), math.radians(-6))
+    sachet((x-.75, y-1.0, z+1.75), 3.0, 20)
     # fil et etiquette (a l'avant de la tasse)
     a = math.radians(-68); d = lambda r, h: (r*math.cos(a), r*math.sin(a), h)
-    fil([(-.7, -1.6, 4.7), d(2.2, 6.3), d(4.13, 6.83), d(4.33, 6.2), d(4.36, 5.0)], .035, L, mat("coton", "#FFFFFF", rough=.9))
-    me = bpy.data.meshes.new("etiq"); bm = bmesh.new(); uv = bm.loops.layers.uv.new(); q = [bm.verts.new(c) for c in ((-1.25, 0, -2.5), (1.25, 0, -2.5), (1.25, 0, 0), (-1.25, 0, 0))]; f = bm.faces.new(q)
+    fil([(-.75, -1.0, 1.75+3.0*math.sqrt(2/3)), d(2.2, 6.3), d(4.13, 6.83), d(4.33, 6.2), d(4.36, 5.0)], .035, L, mat("coton", "#FFFFFF", rough=.9))
+    me = bpy.data.meshes.new("etiq"); bm = bmesh.new(); uv = bm.loops.layers.uv.new(); q = [bm.verts.new(c) for c in ((-.85, 0, -1.7), (.85, 0, -1.7), (.85, 0, 0), (-.85, 0, 0))]; f = bm.faces.new(q)
     for l, u in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = u
     bm.to_mesh(me); e = add(me, (x+4.42*math.cos(a), y+4.42*math.sin(a), z+5.05), 0, [mat("etiq", img="tex_etiquette.png", rough=.45)]); e.rotation_euler = (math.radians(-4), math.radians(3), a+math.pi/2)
     s = e.modifiers.new("s", "SOLIDIFY"); s.thickness = .04
+def quad(pts, img, M):
+    me = bpy.data.meshes.new("q"); bm = bmesh.new(); uv = bm.loops.layers.uv.new(); f = bm.faces.new([bm.verts.new(M @ Vector(p)) for p in pts])
+    for l, u in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = u
+    bm.to_mesh(me); return add(me, mats=[mat("d_"+img, img=img, rough=.5, coat=.05)])
+def display8(cx, cy, rz):
+    """display x8 Teatower aux cotes du plan Prodigital (cm) : 31 x 40 au sol, flancs 137,9, tablettes a 23,5 / 55,6 / 86,9 / 118,1 ; 3 boites de front x 4 en profondeur"""
+    from mathutils import Matrix
+    M = Matrix.Translation((cx, cy, 0)) @ Matrix.Rotation(math.radians(rz), 4, "Z"); cor = "#E0523F"
+    def b(w, d, h, x, y, z, col, bev=.08): p = M @ Vector((x, y, z)); return bloc(w, d, h, p, col, rz, .55, bev)
+    for s in (-1, 1): b(2, 40, 137.9, s*14.5, 0, 0, cor)
+    b(27, .5, 137.9, 0, 19.6, 0, "#F3F1EE", 0); b(32, .5, 36.4, 0, 18.9, 131.5, cor, .15)
+    quad([(-16, 18.64, 131.5), (16, 18.64, 131.5), (16, 18.64, 167.9), (-16, 18.64, 167.9)], "tex_d_header.png", M)
+    quad([(-15.51, 20, 0), (-15.51, -20, 0), (-15.51, -20, 137.9), (-15.51, 20, 137.9)], "tex_d_side.png", M); quad([(15.51, -20, 0), (15.51, 20, 0), (15.51, 20, 137.9), (15.51, -20, 137.9)], "tex_d_side.png", M)
+    for n, (z, ref) in enumerate(zip((118.1, 86.9, 55.6, 23.5), ("279", "735", "631", "880"))):
+        b(27, 38, .5, 0, 0, z-.5, "#F3F1EE", 0)
+        if n < 3: b(27, .4, 6.4, 0, -19.3, z-6.5, cor, .03); quad([(-13.5, -19.52, z-6.5), (13.5, -19.52, z-6.5), (13.5, -19.52, z-.1), (-13.5, -19.52, z-.1)], "tex_d_lip.png", M)
+        for i in range(3):
+            for p in range(4): q = M @ Vector(((i-1)*8.3+.1*math.sin(n*5+i*3+p), -15.2+p*7.75+.1*math.cos(n+i*7), z)); boite(ref, *q, rz+1.2*math.sin(n*4+i*2.3+p))
+    b(27, .4, 23.5, 0, -19.3, 0, cor, .03); quad([(-13.5, -19.52, 0), (13.5, -19.52, 0), (13.5, -19.52, 23.5), (-13.5, -19.52, 23.5)], "tex_d_foot.png", M)
 W = bpy.data.worlds.new("w"); S.world = W; W.use_nodes = True
 if MODE == "scene":
     W.node_tree.nodes["Background"].inputs[0].default_value = lin("#FFFFFF"); W.node_tree.nodes["Background"].inputs[1].default_value = .6
@@ -91,14 +121,26 @@ if MODE == "scene":
     cyl(7.2, 3.2, (-17.6, 0, 0), "#E8573F"); bloc(13, 12, 6.2, (-5.4, 4.5, 0), "#FBF1EE", 6); cyl(6.9, 5.2, (8.6, 3.2, 0), "#8F5BD0"); bloc(12, 11, 1.8, (20.8, 0, 0), "#F2B233", -8)
     boite("279", -17.6, -.2, 3.2, -24); boite("735", -5.4, 3.8, 6.2, -14); boite("631", 8.6, 3.0, 5.2, -20); boite("880", 20.8, -.2, 1.8, -27)
     tasse(0.2, -13.5, 0, 0)
+    # infusette pyramide seche posee devant, avec son etiquette a plat
+    s = sachet((13.2, -19.5, .03), 3.9, 14); m = mat("coton2", "#FFFFFF", rough=.9)
+    fil([tuple(s), (14.3, -20.6, 2.9), (15.8, -21.6, .9), (17.3, -21.6, .06), (18.5, -21.2, .07)], .035, (0, 0, 0), m)
+    me = bpy.data.meshes.new("etiq2"); bm = bmesh.new(); uv = bm.loops.layers.uv.new(); f = bm.faces.new([bm.verts.new(c) for c in ((-1.1, -1.1, 0), (1.1, -1.1, 0), (1.1, 1.1, 0), (-1.1, 1.1, 0))])
+    for l, u in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = u
+    bm.to_mesh(me); e = add(me, (19.5, -21.2, .05), 8, [mat("etiq2", img="tex_etiquette.png", rough=.45)]); q = e.modifiers.new("s", "SOLIDIFY"); q.thickness = .05; q.offset = 1
     lampe((-45, -50, 60), (0, 0, 8), 30, 56000, "#FFFFFF"); lampe((55, -40, 35), (0, 0, 8), 45, 13000, "#F2F4FF"); lampe((0, 10, 70), (0, 0, 5), 40, 12000)
     camera((-3.5, -92, 25), (1.4, 0, 9.0), 60, 90, 7); RAT = .62
+elif MODE == "display":
+    W.node_tree.nodes["Background"].inputs[0].default_value = lin("#FFFFFF"); W.node_tree.nodes["Background"].inputs[1].default_value = .7
+    bloc(1600, 1600, 1, (0, 0, -1), "#EDE8E4", rough=.22, bevel=0); bloc(1600, 2, 700, (0, 330, 0), "#F3EEEA", rough=.9, bevel=0)
+    display8(-31, 0, 22); display8(33, 10, -24)
+    lampe((-190, -330, 330), (0, 0, 80), 170, 900000, "#FFFAF5"); lampe((260, -300, 180), (0, 0, 80), 200, 330000); lampe((0, 60, 420), (0, 60, 0), 200, 230000)
+    camera((0, -430, 150), (1, 0, 83), 81, 425, 11); RAT = 1.2
 else:
     W.node_tree.nodes["Background"].inputs[0].default_value = lin("#FFFFFF"); W.node_tree.nodes["Background"].inputs[1].default_value = .35
     # rayon : 2 tablettes blanches, 3 faces par recette
     bloc(150, 1, 60, (0, 18, -6), "#E9E6E2", rough=.8, bevel=0)
     for z in (-1.6, 18.2): bloc(140, 33, 1.6, (0, 1.5, z), "#F7F6F4", rough=.35, bevel=.1)
-    for z in (-1.15, 18.05): bloc(140, .25, 2.2, (0, -15.3, z-.55), "#FFFFFF", rough=.3, bevel=.05)
+    for z in (-1.75, 18.05): bloc(140, .25, 2.2, (0, -15.3, z-.55), "#FFFFFF", rough=.3, bevel=.05)
     for rang, refs in ((0, ("279", "735", "631", "880")), (19.8, ("880", "631", "735", "279"))):
         for i, r in enumerate(refs):
             for k in range(2):
