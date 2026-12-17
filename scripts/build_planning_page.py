@@ -25,6 +25,7 @@ OUT = Path(__file__).resolve().parent.parent / "planning" / "index.html"
 # Notes permanentes par magasin (pid Odoo) : affichées en tête des notes à CHAQUE passage.
 NOTES_FIXES = {
     5878: "<strong>n</strong>",  # Carrefour Market Remouchamps (Nicolas 14/12/2026, REGLES §23)
+    114681: "<strong>Vérifier le stock en réserve avant de remplir.</strong>",  # Delhaize Bouge (Nicolas 17/12/2026, REGLES §25)
 }
 
 

@@ -407,3 +407,7 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 - Delhaize Bouge #114681 : 12:09-12:34 entre Waterloo et Fernelmont (place laissée par Fosses), retiré du jeu 24/12. Dernière visite 27/11, échéance 27/12. Fernelmont 13:27 (≥ 13:20), retour 14:47 (OSRM ×1,15).
 - Écartés : mercredi (secteur Liège/Verviers, ~1 h 30 de plus), jeudi (retour ~15:40, limite 15:30).
 - Jeu 24/12 recalé : Naninne 13:50, retour 14:48 ; sa dernière visite corrigée (27/11, pas 04/12).
+
+## 2026-12-17 — Delhaize Bouge : 14 jours max + note stock réserve (Nicolas)
+- Gilles est passé le jeu 17/12 (avancé d'un jour, S07065) : stop du ven 18/12 retiré. Fernelmont 13:20, retour 14:40 (OSRM ×1,15).
+- Cadence 14 j (REGLES §5 et §25), note permanente. Prochain passage mer 30/12 (le 14e jour tombe le 31/12), puis au plus tard le 13/01.

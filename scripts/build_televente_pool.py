@@ -63,6 +63,7 @@ FORCE_MERCH_PIDS = {
     # l'assortiment pharmacie, donc la visite merch ne sert pas la commande.
     8339,         # Carrefour Market Braine-l'Alleud : remis en visite merch (Nicolas 17/11/2026),
                   # cf. KEEP_MERCH_PIDS dans build_planning_pool.py.
+    114681,       # Delhaize de Bouge : passage merch tous les 14 j exigé (Nicolas 17/12/2026)
     124424,       # Hyper Carrefour Kraainem : ne veut rien faire par telephone,
                   # passage merch demande (Nicolas 08/10/2026).
     114763,       # Lillodis SRL - Proxy Delhaize Lillois : le magasin ne veut PAS de suivi

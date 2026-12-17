@@ -202,6 +202,7 @@ Sans le responsable, la visite perd 50 a 80 % de sa valeur. Le merchandiser fait
 | AD Delhaize Fernelmont (Fernel-Dis SRL, mar/ven >= 13:20) | 2952 | - | Tier | **21j MAXIMUM — REGLE DURE §17** | Nicolas 2026-11-17 |
 | INTERMADIS SA - Intermarche Hannut (matin uniquement, jamais le mercredi) | 121874 | A | 21j (Tier A) | **14j (passage toutes les 2 semaines demande par le magasin)** | Gilles 2026-11-19 / Nicolas 2026-11-19 |
 | Affilie 046780 - Delhaize Recogne | 122091 | HIGH | 30j | **14j (passage toutes les 2 semaines demande par le magasin)** | Gilles / Nicolas 2026-12-15 |
+| Affilie 041345 - Delhaize de Bouge | 114681 | HIGH | 30j | **14j MAXIMUM (exige par le magasin, §25)** | Gilles / Nicolas 2026-12-17 |
 
 ### Application
 
@@ -546,3 +547,8 @@ Cas déclencheur : Carrefour Florenville, client actif, n'était ni chez Gilles 
 3. **Contrôle obligatoire après les deux pools** : `scripts/check_angles_morts.py`. Il part des commandes Odoo sur 24 mois et sort (a) les magasins dans aucune liste, (b) les magasins télévente sans contact depuis plus de 90 jours. Ne pas publier un planning sans avoir tranché chaque ligne (a) : liste merch, liste télévente, `[ARRET` ou `EXCLUSIONS` avec motif.
 4. **Un prioritaire télévente a toujours un créneau**, même au-delà de 90 jours de retard (avant, il tombait dans le bloc win-back, sans jour).
 5. Les rappels notés par Vanessa (« RETEL … ») doivent être convertis en tags `[APPEL …]` avant chaque génération, sinon la file ne les voit pas.
+
+## 25. Delhaize Bouge (#114681) — passage tous les 14 jours + stock en réserve (REGLE DURE, 2026-12-17)
+Le magasin veut absolument un passage **tous les 14 jours** (Gilles et Nicolas, 17/12/2026). Ne jamais le reporter au-delà ; si le 14e jour est férié ou complet, passer **avant**.
+- Note affichée à chaque passage : « **Vérifier le stock en réserve avant de remplir** » (`NOTES_FIXES` dans `scripts/build_planning_page.py`).
+- Code : `CADENCE_OVERRIDE_PID[114681] = 14` ; `FORCE_MERCH_PIDS` (jamais en télévente).
