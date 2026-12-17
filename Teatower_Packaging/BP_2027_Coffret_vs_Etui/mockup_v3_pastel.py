@@ -105,7 +105,7 @@ def make(ref, i):
         hx = cx + hw
         g += f'<path d="M{hx-1.2:.2f},{ry+H*.2:.2f} C{hx+11:.2f},{ry+H*.12:.2f} {hx+9.5:.2f},{ry+H*.76:.2f} {hx-5:.2f},{ry+H*.72:.2f}" fill="none" stroke="#FFFFFF" stroke-width="3.4" opacity=".92"/><path d="M{hx-1.2:.2f},{ry+H*.2:.2f} C{hx+11:.2f},{ry+H*.12:.2f} {hx+9.5:.2f},{ry+H*.76:.2f} {hx-5:.2f},{ry+H*.72:.2f}" fill="none" stroke="{light}" stroke-width="1.5"/>'
         g += f'<path d="{body(0, ry)} Z" fill="#FFFFFF" opacity=".5"/><path d="{body(1.5, s)} Z" fill="url(#{k})"/>'
-        bx = cx - W * (.05 if INSPI else .2); bw_ = W * (.42 if INSPI else .4); bh_ = H * (.5 if INSPI else .62); by_ = 5.2 if INSPI else 3.2
+        bx = cx - W * (.05 if INSPI else .2); bw_ = min(W * .42, H * .56) if INSPI else W * .4; bh_ = H * (.5 if INSPI else .62); by_ = 5.2 if INSPI else 3.2
         g += f'<g clip-path="url(#{k}c)">{(pyr if INSPI else bag)(bx, s+by_, bw_, bh_)}</g>'
         g += f'<ellipse cx="{cx}" cy="{s:.2f}" rx="{hw-1.5:.2f}" ry="{e*.9:.2f}" fill="{l1}"/><ellipse cx="{cx}" cy="{s:.2f}" rx="{hw-1.5:.2f}" ry="{e*.9:.2f}" fill="#fff" opacity=".28"/>'
         g += f'<path d="{body(0, ry)}" fill="none" stroke="#FFFFFF" stroke-width="1"/><ellipse cx="{cx}" cy="{ry}" rx="{hw}" ry="{e:.2f}" fill="#fff" fill-opacity=".22" stroke="#FFFFFF" stroke-width="1.1"/>'
@@ -113,7 +113,7 @@ def make(ref, i):
         # fil : du sachet, par-dessus le bord avant, puis etiquette
         q_ = .29 if INSPI else .2; rx = cx + W * q_; rim = ry + e * math.sqrt(max(0, 1 - (2*q_) ** 2))   # petite etiquette (Nicolas 17/12)
         g += f'<path d="M{bx:.2f},{s+by_+.2:.2f} C{bx+1:.2f},{s-2:.2f} {rx-5:.2f},{ry-1.5:.2f} {rx:.2f},{rim:.2f} L{rx+.6:.2f},{ry+H*.34:.2f}" fill="none" stroke="#FFFFFF" stroke-width=".7" stroke-linecap="round"/>'
-        return g + tag(rx + .6, ry + H * .33, W * (.235 if INSPI else .5), -5)
+        return g + tag(rx + .6, ry + H * .33, min(W * .235, 11) if INSPI else W * .5, -5)
 
     def cup_white(cx, ry, W, H):
         k = uid("w"); e = W * .1; b = ry + H; hw, bw = W / 2, W * .27
@@ -191,6 +191,21 @@ def make(ref, i):
         + T(40, 127, 3.6, "Infusettes", PO, base, 800, "start") + T(40, 130.5, 3.6, "pyramides", PO, base, 800, "start") + T(40, 133.4, 2.4, "sous enveloppe", PO, base, 600, "start"))
     D_side = (f'<rect width="{BD}" height="135" fill="{base}"/>' + carte(BD/2, 10, 56)[0] + T(BD/2, 66, 7.6, "Marque belge", PF, dark, 700) + T(BD/2, 71.2, 2.9, "créatrice de thés et d'infusions", PO, dark, 600) + "".join(fr(n, 14, 78.5 + 7.8 * j, 1) + T(22.5, 80.4 + 7.8 * j, 5.6, n, PO, dark, 800, "start") for j, n in enumerate(fl)) + ns["ean13"](BD/2-17, 109.5, 34, 23))
     D_top = f'<rect width="72" height="{BD}" fill="{base}"/>' + ns["logo_block"](36, BD/2-16.6, 36)
+    # ---- boite semi-auto x20 (gabarit Boxmaker 169899 raccourci) : face 95 x 158, cote 92 x 158, dessus 95 x 92
+    Xo = [("star", 10, 36, 1.1), ("loop", 12, 48, 1.1), ("heart" if ref == "631" else "star", 63, 33, .8), ("heart" if ref == "631" else "ray", 89, 62, 1), ("loop", 83, 56, .9)]
+    XF = {4: [(13, 75, 3.8), (26.5, 82, 2.2), (71, 82.5, 1.8), (81, 73, 3.2)], 3: [(14, 75, 4), (80.5, 71.5, 3.4), (74, 83, 1.3)], 2: [(16, 74, 4.6), (79, 79, 3.4)]}[len(fl)]
+    xs = {"279": 9.2, "735": 17, "631": 10, "880": 10.2}.get(ref, 9); x1 = 95.4 + (xs * .95 if len(S_) > 1 else 14.6)
+    X_front = (f'<rect width="95" height="158" fill="{base}"/>' + T(47.5, 7.4, 3, "MARQUE BELGE CRÉATRICE DE THÉS ET D'INFUSIONS", PO, dark, 600, ls=.18) + trace(PAG["mot"], 6.5, 10.6, 82, dark)
+        + doodles(Xo) + steam(43, 52.5, 21, "#FFFFFF", gap=11, sw=2.6) + cup_glass(43, 55, 52, 30.5) + "".join(fr(n, x, y, s) for n, (x, y, s) in zip(fl, XF)) + seal(79.5, 41, 10.8)
+        + T(47.5, 95, 3.8, f"{a} {b_}", PO, dark, 600, ls=.6) + "".join(T(47.5, x1 + j * xs * 1.06, xs, m, PO, dark, 800, ls=-.15) for j, m in enumerate(S_))
+        + T(47.5, 121.6, 5, " ".join(L), PF, dark, 700)
+        + f'<rect x="-1" y="132" width="97" height="28" fill="{dark}"/>' + T(5.5, 152.4, 20, f"×{N}", PO, base, 800, "start", ls=-.5) + picto(51.5, 139.6, 14, 12.4, base, dark)
+        + T(62, 143.4, 5, "Infusettes", PO, base, 800, "start") + T(62, 148.6, 5, "pyramides", PO, base, 800, "start") + T(62, 153, 3.4, "sous enveloppe", PO, base, 600, "start"))
+    X_side = (f'<rect width="92" height="158" fill="{base}"/>' + carte(46, 11, 66)[0] + T(46, 78, 9, "Marque belge", PF, dark, 700) + T(46, 84.4, 3.4, "créatrice de thés et d'infusions", PO, dark, 600)
+        + "".join(fr(n, 20, 95 + 9.2 * j, 1.2) + T(30, 97.2 + 9.2 * j, 6.6, n, PO, dark, 800, "start") for j, n in enumerate(fl)) + T(46, 143, 4.6, q1, PF, dark, 500, it=True) + T(46, 149, 4.6, q2, PF, dark, 500, it=True))
+    X_top = f'<rect width="95" height="92" fill="{base}"/>' + ns["logo_block"](47.5, 24, 44)
+    X_back = (f'<rect width="95" height="158" fill="{base}"/>' + trace(PAG["mot"], 24, 9, 47, dark) + T(47.5, 29, 5, " ".join(L), PF, dark, 700) + T(47.5, 35, 3.3, ", ".join(fl), PO, dark, 600)
+        + '<rect x="17" y="42" width="66" height="72" rx="2.5" fill="#FFFDF8"/>' + T(50, 70, 3.6, "Zone textes légaux FR / NL / EN", PO, INK, 600) + T(50, 77, 2.9, "ingrédients, allergènes, préparation,", PO, INK, 400) + T(50, 81.5, 2.9, "poids net, lot, DDM, tri", PO, INK, 400) + ns["ean13"](30.5, 121, 34, 24))
     # ---- piste B : le drapeau descend du dessus sur l'avant
     fh = 19
     flag = lambda w, h: "".join(f'<rect x="{w/3*j:.2f}" width="{w/3+.05:.2f}" height="{h}" fill="{q}"/>' for j, q in enumerate((NOIR, JAUNE, ROUGE)))
@@ -205,6 +220,7 @@ def make(ref, i):
     for q, f in (("A", (A_front, A_side, A_top)), ("B", (B_front, B_side, B_top)), ("C", (C_front, A_side, A_top)), ("D", (D_front, D_side, D_top))):
         ns["etui"] = lambda *_, f=f: f
         out[q] = dict(front=f[0], side=f[1], top=f[2], box=ns["box_E"](0, 0, BD, N))
+    out["X"] = dict(front=X_front, side=X_side, top=X_top, back=X_back, base=base, dark=dark)
     return out
 R = [make(r, i) for i, r in enumerate(("279", "735", "631", "880"))]
 css = open(os.path.join(B, "fonts_local.css"), encoding="utf-8").read() + "@font-face{font-family:Poppins;font-weight:800;src:url(poppins800.woff)}"
@@ -215,14 +231,27 @@ HEAD = '''<defs><radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0
 def lab(x, y, t, s=26, w=600): return f'<text x="{x}" y="{y}" font-family="Poppins" font-weight="{w}" font-size="{s}" fill="#4A2E1F" text-anchor="middle">{t}</text>'
 def page(nm, W, H, body):
     open(os.path.join(B, nm), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">{HEAD}<rect width="{W}" height="{H}" fill="url(#bg)"/>{body}</svg></body></html>')
-def flat(r, svg, w, x, y, k): return f'<rect x="{x+10}" y="{y+14}" width="{w*k}" height="{135*k}" fill="#3a2a22" opacity=".16" filter="url(#blur)"/><svg x="{x}" y="{y}" width="{w*k}" height="{135*k}" viewBox="0 0 {w} 135" overflow="hidden">{r["defs"]}{svg}</svg>'
-NOTE = "72 × 76 × 135 mm · maquette de travail, pas un BAT"
+def flat(r, svg, w, x, y, k, h=135): return f'<rect x="{x+10}" y="{y+14}" width="{w*k}" height="{h*k}" fill="#3a2a22" opacity=".16" filter="url(#blur)"/><svg x="{x}" y="{y}" width="{w*k}" height="{h*k}" viewBox="0 0 {w} {h}" overflow="hidden">{r["defs"]}{svg}</svg>'
+NOTE = "95 × 92 × 158 mm · maquette de travail, pas un BAT"
 for q in ("D" if INSPI else "ABC"):
     page(f"{PFX}_{q}_boites.html", 2300, 1000, "".join(f'<g transform="translate({70+i*555} 770) scale(1.28)">{r[q]["box"]}</g>' + lab(325+i*555, 915, r["name"]) for i, r in enumerate(R)) + lab(1150, 972, NOTE, 19, 400))
     r = R[0]
-    page(f"{PFX}_{q}_zoom.html", 1700, 1120, flat(r, r[q]["front"], 72, 90, 60, 7.2) + flat(r, r[q]["side"], BD, 740, 60, 7.2) + flat(R[3], R[3][q]["front"], 72, 1400, 60, 3.6) + flat(R[2], R[2][q]["front"], 72, 1400, 580, 3.6))
-if INSPI:     # faces a plat pour le rendu 3D (rendu_blender.py), 20 px/mm
+    page(f"{PFX}_{q}_zoom.html", 1700, 1120, (flat(r, r[q]["front"], 72, 90, 60, 7.2) + flat(r, r[q]["side"], BD, 740, 60, 7.2) + flat(R[3], R[3][q]["front"], 72, 1400, 60, 3.6) + flat(R[2], R[2][q]["front"], 72, 1400, 580, 3.6)) if q != "D" else "".join(flat(R[i], R[i]["X"][k], w, x, y, z, 158) for i, k, w, x, y, z in ((0, "front", 95, 70, 60, 6.3), (0, "side", 92, 715, 60, 6.3), (3, "front", 95, 1345, 60, 3.05), (2, "front", 95, 1345, 575, 3.05))))
+if INSPI:
+    # 1. textures pour le rendu 3D (20 px/mm), avec la predecoupe en filigrane sur la face
+    perf = '<g fill="none" stroke="#000" stroke-opacity=".28" stroke-width=".3"><path d="M0,132 H40 M55,132 H95" stroke-dasharray="2.4 1.2"/><path d="M40,132 A7.5,7.5 0 0 1 55,132"/></g>'
     for rf, r in zip(("279", "735", "631", "880"), R):
-        for nm, w, h in (("front", 72, 135), ("side", BD, 135), ("top", 72, BD)):
-            open(os.path.join(B, f"tex_{rf}_{nm}.html"), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="{w*20}" height="{h*20}" viewBox="0 0 {w} {h}">{r["defs"]}{r["D"][nm]}</svg></body></html>')
+        for nm, w, h in (("front", 95, 158), ("side", 92, 158), ("top", 95, 92)):
+            open(os.path.join(B, f"tex_{rf}_{nm}.html"), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="{w*20}" height="{h*20}" viewBox="0 0 {w} {h}">{r["defs"]}{r["X"][nm]}{perf if nm == "front" else ""}</svg></body></html>')
+    # 2. mise a plat sur le gabarit x20 (gabarit_x20.json, en mm), page PDF a l'echelle 1:1
+    G = json.load(open(os.path.join(HERE if "HERE" in globals() else os.path.dirname(os.path.abspath(__file__)), "Boite_x20_semi_auto", "gabarit_x20.json")))
+    X0, Y0, PW, PH = 4, 253, 526.4, 286
+    for rf, r in zip(("279", "735", "631", "880"), R):
+        x = r["X"]; pl = lambda m, w, h, s: f'<g transform="matrix({m})"><svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" overflow="hidden">{s}</svg></g>'
+        art = (f'<rect x="{X0}" y="{Y0}" width="{PW}" height="{PH}" fill="{x["base"]}"/><rect x="432.5" y="379.5" width="97.9" height="95.6" fill="{x["dark"]}"/>'
+            + pl("0 -1 1 0 275 475.1", 95.6, 158, x["front"]) + pl("0 -1 1 0 275 379.5", 92, 158, x["side"]) + pl("0 -1 1 0 183 474.6", 95, 92, x["top"]) + pl("0 1 -1 0 183 380.1", 95, 158, x["back"])
+            + '<path d="M217.6,479.2 H237.8 V510 L227.8,520 H217.6Z M467.3,479.2 H487.5 V510 L477.5,520 H467.3Z M13,370 H21.8 V480 H13Z" fill="#fff"/>')
+        for nm, ln in (("plat", 1), ("plat_art", 0)):
+            lines = f'<g fill="none" stroke-width=".35"><path d="{G["crease"]}" stroke="#E6002A"/><path d="{G["cut"]}" stroke="#111"/></g>' if ln else ""
+            open(os.path.join(B, f"{nm}_{rf}.html"), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} @page{{size:{PW}mm {PH}mm;margin:0}} html,body{{margin:0}} svg.p{{display:block;width:{PW}mm;height:{PH-.2}mm}} *{{-webkit-print-color-adjust:exact}}</style></head><body><svg class="p" xmlns="http://www.w3.org/2000/svg" viewBox="{X0} {Y0} {PW} {PH}">{r["defs"]}{art}{lines}</svg></body></html>')
 print("ok")

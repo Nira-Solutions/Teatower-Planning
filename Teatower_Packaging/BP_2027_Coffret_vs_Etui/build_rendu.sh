@@ -1,7 +1,7 @@
 # bash build_rendu.sh <blender.exe> : captures HD des faces puis rendus 3D
 H="$(cygpath -m "$(cd "$(dirname "$0")" && pwd)")"; CH="/c/Program Files/Google/Chrome/Application/chrome.exe"; cap(){ "$CH" --headless=new --disable-gpu --hide-scrollbars --window-size=$2 --virtual-time-budget=4000 --screenshot="$(cygpath -w "$H/build/$1.png")" "file:///$H/build/$1.html" 2>/dev/null; }
 STYLE=inspi bash "$H/build_v3.sh"
-for r in 279 735 631 880; do cap tex_${r}_front 1440,2700; cap tex_${r}_side 1520,2700; cap tex_${r}_top 1440,1520; done
+for r in 279 735 631 880; do cap tex_${r}_front 1900,3160; cap tex_${r}_side 1840,3160; cap tex_${r}_top 1900,1840; done
 py -c "
 import re,sys
 t=open(sys.argv[1],encoding='utf-8').read(); i=re.search(r'<svg[^>]*>(.*)</svg>',t,re.S).group(1)
