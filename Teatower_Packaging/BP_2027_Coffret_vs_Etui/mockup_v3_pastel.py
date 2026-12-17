@@ -1,0 +1,150 @@
+# -*- coding: utf-8 -*-
+"""Boites x20 GMS, V3 pastel vif (Nicolas 17/12/2026 : jeune, tres remarquant en rayon). Issue de la V2 : tasse fumante + infusette dont l'etiquette porte le logo, Belgique tres presente.
+Piste A « Le cachet » : tasse en verre, grand cachet rond belge, carte de Belgique sur le cote.
+Piste B « Le drapeau » : tasse blanche, drapeau qui descend du dessus de la boite sur la face avant.
+Regles : drapeau jamais dans le logo, pas de lisere tricolore en bas, « Marque belge » et jamais « the belge ».
+Usage : mockup_v3_pastel.py <dossier_build> <logo.svg> <sources_top8>"""
+import os, sys, json, math, random
+HERE = os.path.dirname(os.path.abspath(__file__)); ARG = sys.argv[1:4]; B = ARG[0]
+SRC = open(os.path.join(HERE, "mockup_bp.py"), encoding="utf-8").read().split("\nW, H = 2300, 1000")[0].replace("shade=.14", "shade=.05")
+MAP = json.load(open(os.path.join(HERE, "belgique_contour.json")))
+BD, N = 76, 20
+NOIR, JAUNE, ROUGE = "#000000", "#FDDA24", "#EF3340"
+CREAM, INK = "#FFF8F2", "#1E1A18"
+PF, PO = "Playfair Display", "Poppins"
+# couleur de l'infusion (clair, fonce), type en clair, positions
+LIQ = {"279": ("#D8324A", "#8E1230"), "832": ("#E8503F", "#A81F2A"), "735": ("#E07A2C", "#9A3B12"), "631": ("#D9C04A", "#A8891E")}
+TYPE = {"279": ("INFUSION", "DE FRUITS"), "832": ("INFUSION", "DE FRUITS"), "735": ("ROOIBOS", "BIO"), "631": ("THÉ VERT", "PARFUMÉ")}
+LIQ["880"] = ("#D2762B", "#7A3412"); TYPE["880"] = ("THÉ NOIR", "BIO")
+# V3 : fond pastel, couleur vive (dessus, textes), rayon clair, texte fonce, halo derriere la tasse
+PAL = {"279": ("#FFA6D2", "#E22B82", "#FFC9E4", "#9C0F55", "#FF6DB3"), "735": ("#FFC673", "#F5791F", "#FFE09A", "#9A3F05", "#FF9F45"),
+       "631": ("#BDEBA0", "#3FA648", "#DAF6C6", "#1C5E2B", "#84D46C"), "880": ("#A8D8FF", "#2B7FE0", "#CFEAFF", "#123F85", "#64B2F7")}
+U = [0]
+def uid(p): U[0] += 1; return f"{p}{U[0]}"
+
+def make(ref, i):
+    sys.argv = ["mockup_bp.py", *ARG]
+    ns = {"__name__": f"mk{ref}"}
+    exec(SRC.replace('"boxes.json"), "279"]', f'"boxes.json"), "{ref}"]'), ns)
+    gb = ns["gb"]; gb._CLIP[0] = gb._FLAG_N[0] = 1000 * (i + 1)
+    base, dark, light, txt, pop = PAL[ref]; c = gb.CFG; T, fr = ns["T"], ns["fruit"]
+    L, fl = c["lid_lines"], c["flavours"]; l1, l2 = LIQ[ref]
+
+    def rays(cx, cy, n=14, R=190):
+        g = ""
+        for k in range(n):
+            a0 = 2 * math.pi * k / n; a1 = a0 + math.pi / n
+            g += f'<path d="M{cx},{cy} L{cx+R*math.cos(a0):.2f},{cy+R*math.sin(a0):.2f} L{cx+R*math.cos(a1):.2f},{cy+R*math.sin(a1):.2f}Z" fill="{light}"/>'
+        return g
+    def steam(cx, y0, h, col, n=3, gap=7.5, sw=1.9):
+        g = ""
+        for k in range(n):
+            x = cx + (k - (n - 1) / 2) * gap; hh = h * (1 if k == n // 2 else .72); a = 3.1 * (1 if k % 2 else -1)
+            g += (f'<path d="M{x:.2f},{y0} c{a},{-hh*.2:.2f} {a},{-hh*.32:.2f} 0,{-hh*.5:.2f} c{-a},{-hh*.18:.2f} {-a},{-hh*.32:.2f} 0,{-hh*.5:.2f}" fill="none" stroke="{col}" stroke-width="{sw}" stroke-linecap="round" opacity="{.95 if k==n//2 else .75}"/>')
+        return g
+    def tag(x, y, w, rot):
+        """etiquette papier de l'infusette : logo Teatower seul, agrafe en haut ; (x,y) = point d'accroche du fil"""
+        h = w * 1.06; cut = w * .16; lw = w * .78; lh = lw * 1346 * .885 / 1573
+        shape = f'M{-w/2+cut:.2f},0 L{w/2-cut:.2f},0 L{w/2:.2f},{cut:.2f} L{w/2:.2f},{h:.2f} L{-w/2:.2f},{h:.2f} L{-w/2:.2f},{cut:.2f}Z'
+        return (f'<g transform="translate({x} {y}) rotate({rot})"><path d="{shape}" transform="translate(.9 1.1)" fill="#000" opacity=".22"/><path d="{shape}" fill="#FFFDF8" stroke="#CDBBA3" stroke-width=".3"/>'
+            f'<path d="{shape}" transform="translate(0 {h*.045:.2f}) scale(.91)" fill="none" stroke="{dark}" stroke-width=".55"/><rect x="-1.5" y="1.9" width="3" height=".75" rx=".3" fill="#9AA0A6"/>'
+            f'<svg x="{-lw/2:.2f}" y="{(h-lh)/2+1.1:.2f}" width="{lw:.2f}" height="{lh:.2f}" viewBox="384 487 1573 {1346*.885:.0f}" fill="{INK}" style="color:{INK}">{gb.logo_inner}</svg></g>')
+    def bag(x, y, w, h, op=1, fill="#FFF6E8", leaf=None):
+        """sachet (mousseline) : haut pince, contenu visible en bas"""
+        leaf = leaf or l2; k = uid("b")
+        d = f'M{x-w*.16:.2f},{y:.2f} L{x+w*.16:.2f},{y:.2f} L{x+w/2:.2f},{y+h*.26:.2f} L{x+w/2:.2f},{y+h:.2f} L{x-w/2:.2f},{y+h:.2f} L{x-w/2:.2f},{y+h*.26:.2f}Z'
+        rnd = random.Random(ref); dots = ""
+        for _ in range(46):
+            px, py = x + rnd.uniform(-.46, .46) * w, y + h * (.56 + .42 * rnd.random() ** .8)
+            dots += f'<ellipse cx="{px:.2f}" cy="{py:.2f}" rx="{rnd.uniform(.5, 1):.2f}" ry="{rnd.uniform(.28, .5):.2f}" transform="rotate({rnd.randint(0, 179)} {px:.2f} {py:.2f})" fill="{leaf}" opacity="{rnd.uniform(.6, .95):.2f}"/>'
+        return (f'<g opacity="{op}"><clipPath id="{k}"><path d="{d}"/></clipPath><path d="{d}" fill="{fill}" opacity=".9"/><g clip-path="url(#{k})"><rect x="{x-w/2:.2f}" y="{y+h*.55:.2f}" width="{w}" height="{h}" fill="{leaf}" opacity=".32"/>{dots}</g>'
+            f'<path d="{d}" fill="none" stroke="#FFFFFF" stroke-width=".5" stroke-linejoin="round"/><line x1="{x-w*.5:.2f}" x2="{x+w*.5:.2f}" y1="{y+h*.26:.2f}" y2="{y+h*.26:.2f}" stroke="#fff" stroke-width=".35" opacity=".8"/></g>')
+
+    def cup_glass(cx, ry, W, H):
+        k = uid("g"); e = W * .085; b = ry + H; hw, bw = W / 2, W * .33; s = ry + H * .2
+        def body(i_, top):     # profil du verre
+            return (f'M{cx-hw+i_:.2f},{top:.2f} C{cx-hw+i_:.2f},{ry+H*.62:.2f} {cx-bw-3+i_:.2f},{b-i_:.2f} {cx-bw+4:.2f},{b-i_:.2f} L{cx+bw-4:.2f},{b-i_:.2f} C{cx+bw+3-i_:.2f},{b-i_:.2f} {cx+hw-i_:.2f},{ry+H*.62:.2f} {cx+hw-i_:.2f},{top:.2f}')
+        g = (f'<defs><linearGradient id="{k}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="{l1}"/><stop offset="1" stop-color="{l2}"/></linearGradient><clipPath id="{k}c"><path d="{body(1.5, s)} Z"/></clipPath></defs>'
+            f'<ellipse cx="{cx}" cy="{b+1.2}" rx="{W*.62:.2f}" ry="3.6" fill="#000" opacity=".16"/><ellipse cx="{cx}" cy="{b+.2}" rx="{W*.6:.2f}" ry="3.4" fill="#FFFDF8"/><ellipse cx="{cx}" cy="{b-.4}" rx="{W*.42:.2f}" ry="2" fill="#E9DCCB"/>')
+        hx = cx + hw
+        g += f'<path d="M{hx-1.2:.2f},{ry+H*.2:.2f} C{hx+11:.2f},{ry+H*.12:.2f} {hx+9.5:.2f},{ry+H*.76:.2f} {hx-5:.2f},{ry+H*.72:.2f}" fill="none" stroke="#FFFFFF" stroke-width="3.4" opacity=".92"/><path d="M{hx-1.2:.2f},{ry+H*.2:.2f} C{hx+11:.2f},{ry+H*.12:.2f} {hx+9.5:.2f},{ry+H*.76:.2f} {hx-5:.2f},{ry+H*.72:.2f}" fill="none" stroke="{light}" stroke-width="1.5"/>'
+        g += f'<path d="{body(0, ry)} Z" fill="#FFFFFF" opacity=".5"/><path d="{body(1.5, s)} Z" fill="url(#{k})"/>'
+        bx = cx - W * .2
+        g += f'<g clip-path="url(#{k}c)">{bag(bx, s+3.2, W*.4, H*.62)}</g>'
+        g += f'<ellipse cx="{cx}" cy="{s:.2f}" rx="{hw-1.5:.2f}" ry="{e*.9:.2f}" fill="{l1}"/><ellipse cx="{cx}" cy="{s:.2f}" rx="{hw-1.5:.2f}" ry="{e*.9:.2f}" fill="#fff" opacity=".28"/>'
+        g += f'<path d="{body(0, ry)}" fill="none" stroke="#FFFFFF" stroke-width="1"/><ellipse cx="{cx}" cy="{ry}" rx="{hw}" ry="{e:.2f}" fill="#fff" fill-opacity=".22" stroke="#FFFFFF" stroke-width="1.1"/>'
+        g += f'<path d="M{cx-hw+3.4:.2f},{ry+H*.3:.2f} C{cx-hw+3.6:.2f},{ry+H*.55:.2f} {cx-hw+5.4:.2f},{ry+H*.72:.2f} {cx-hw+7.6:.2f},{ry+H*.83:.2f}" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>'
+        # fil : du sachet, par-dessus le bord avant, puis etiquette
+        rx = cx + W * .2; rim = ry + e * math.sqrt(max(0, 1 - (.4) ** 2))
+        g += f'<path d="M{bx:.2f},{s+3.4:.2f} C{bx+1:.2f},{s-2:.2f} {rx-5:.2f},{ry-1.5:.2f} {rx:.2f},{rim:.2f} L{rx+.6:.2f},{ry+H*.34:.2f}" fill="none" stroke="#FFFFFF" stroke-width=".7" stroke-linecap="round"/>'
+        return g + tag(rx + .6, ry + H * .31, W * .5, -5)
+
+    def cup_white(cx, ry, W, H):
+        k = uid("w"); e = W * .1; b = ry + H; hw, bw = W / 2, W * .27
+        body = f'M{cx-hw:.2f},{ry} C{cx-hw:.2f},{ry+H*.66:.2f} {cx-bw-4:.2f},{b:.2f} {cx-bw+2:.2f},{b:.2f} L{cx+bw-2:.2f},{b:.2f} C{cx+bw+4:.2f},{b:.2f} {cx+hw:.2f},{ry+H*.66:.2f} {cx+hw:.2f},{ry}Z'
+        hx = cx + hw; hd = f'M{hx-1:.2f},{ry+H*.18:.2f} C{hx+12:.2f},{ry+H*.1:.2f} {hx+9:.2f},{ry+H*.74:.2f} {hx-6:.2f},{ry+H*.7:.2f}'
+        g = (f'<defs><linearGradient id="{k}" x1="0" x2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".62" stop-color="#FFFAF3"/><stop offset="1" stop-color="#E2D3C0"/></linearGradient></defs>'
+            f'<ellipse cx="{cx}" cy="{b+1.6}" rx="{W*.68:.2f}" ry="4.2" fill="#000" opacity=".16"/><ellipse cx="{cx}" cy="{b+.4}" rx="{W*.66:.2f}" ry="4" fill="#FFFDF8"/><ellipse cx="{cx}" cy="{b-.2}" rx="{W*.46:.2f}" ry="2.4" fill="#E6D8C6"/>'
+            f'<path d="{hd}" fill="none" stroke="#E2D3C0" stroke-width="4.2"/><path d="{hd}" fill="none" stroke="#FFFDF8" stroke-width="3"/><path d="{body}" fill="url(#{k})"/>'
+            f'<ellipse cx="{cx}" cy="{ry}" rx="{hw}" ry="{e:.2f}" fill="#FFFFFF" stroke="#E6D8C6" stroke-width=".4"/><ellipse cx="{cx}" cy="{ry+.7:.2f}" rx="{hw-1.8:.2f}" ry="{e-1:.2f}" fill="{l2}"/><ellipse cx="{cx}" cy="{ry+1.1:.2f}" rx="{hw-3:.2f}" ry="{e-1.7:.2f}" fill="{l1}"/>')
+        rim = ry + e * .97
+        g += f'<path d="M{cx-9:.2f},{ry+.8:.2f} C{cx-6:.2f},{ry-3:.2f} {cx-2:.2f},{ry+1:.2f} {cx-1:.2f},{rim:.2f} L{cx-.6:.2f},{ry+H*.3:.2f}" fill="none" stroke="{INK}" stroke-width=".55" stroke-linecap="round"/>'
+        return g + tag(cx - .6, ry + H * .28, W * .5, -4)
+
+    def seal(cx, cy, r):
+        k = uid("s"); ri = r * .64; rt = r * .755
+        return (f'<circle cx="{cx+.5}" cy="{cy+.8}" r="{r+.7}" fill="#000" opacity=".2"/><circle cx="{cx}" cy="{cy}" r="{r+.7}" fill="{CREAM}"/><circle cx="{cx}" cy="{cy}" r="{r}" fill="{INK}"/>'
+            f'<clipPath id="{k}"><circle cx="{cx}" cy="{cy}" r="{ri}"/></clipPath><circle cx="{cx}" cy="{cy}" r="{ri+.5}" fill="{CREAM}"/>'
+            f'<g clip-path="url(#{k})">' + "".join(f'<rect x="{cx-ri+j*ri*2/3:.2f}" y="{cy-ri}" width="{ri*2/3+.05:.2f}" height="{2*ri}" fill="{q}"/>' for j, q in enumerate((NOIR, JAUNE, ROUGE))) + '</g>'
+            f'<path id="{k}t" d="M{cx-rt:.2f},{cy} A{rt:.2f},{rt:.2f} 0 0 1 {cx+rt:.2f},{cy}" fill="none"/><path id="{k}u" d="M{cx-r*.9:.2f},{cy} A{r*.9:.2f},{r*.9:.2f} 0 0 0 {cx+r*.9:.2f},{cy}" fill="none"/>'
+            f'<text font-family="{PO}" font-weight="600" font-size="{r*.235:.2f}" fill="{CREAM}" letter-spacing="{r*.035:.2f}" text-anchor="middle"><textPath href="#{k}t" startOffset="50%">MARQUE</textPath></text>'
+            f'<text font-family="{PO}" font-weight="600" font-size="{r*.235:.2f}" fill="{CREAM}" letter-spacing="{r*.05:.2f}" text-anchor="middle"><textPath href="#{k}u" startOffset="50%">BELGE</textPath></text>')
+    def carte(cx, y, w):
+        k = uid("m"); s = w / 100; h = MAP["h"] * s
+        return (f'<g transform="translate({cx-w/2:.2f} {y}) scale({s:.4f})"><clipPath id="{k}"><path d="{MAP["d"]}"/></clipPath><path d="{MAP["d"]}" fill="#000" opacity=".2" transform="translate(1.6 2.4)"/>'
+            f'<g clip-path="url(#{k})"><rect width="33.5" height="100" fill="{NOIR}"/><rect x="33.3" width="33.5" height="100" fill="{JAUNE}"/><rect x="66.6" width="34" height="100" fill="{ROUGE}"/></g><path d="{MAP["d"]}" fill="none" stroke="{CREAM}" stroke-width="2.6" stroke-linejoin="round"/></g>'), h
+    def foot(w): return (f'<rect y="121" width="{w}" height="14" fill="{dark}"/>' + T(w/2, 127.6, 4.8, f"{N} INFUSETTES", PO, "#FFFFFF", 800, ls=.3) + T(w/2, 132.2, 2.8, "SOUS ENVELOPPE", PO, "#FFFFFF", 600, ls=.4))
+    def nom(y, s=8.4): 
+        s = min(s, 59 / (max(map(len, L)) * .6)); return T(36, y, s, L[0], PO, txt, 800, ls=-.15) + T(36, y + s * 1.04, s, L[1], PO, txt, 800, ls=-.15)
+    def side(y0, y_ean=103):
+        step = 8.2
+        return "".join(fr(n, 16, y0 + j * step, .88) + T(23, y0 + 1.5 + j * step, 4.2, n, PO, txt, 600, "start") for j, n in enumerate(fl)) + ns["ean13"](BD/2-17, y_ean, 34, 25)
+    F4 = {4: [(9, 109.5, 2.3), (20.5, 113.5, 1.8), (51.5, 112.5, 1.6), (62.5, 109.5, 2.2)], 3: [(10, 110, 2.3), (62, 109.5, 2.2), (51.5, 113, 1.5)], 2: [(10.5, 109.5, 2.7), (61.5, 110, 2.5)]}[len(fl)]
+    a, b_ = TYPE[ref]
+    # ---- piste A
+    A_front = (f'<rect width="72" height="135" fill="{base}"/>' + rays(33, 86) + f'<circle cx="33" cy="86" r="31.5" fill="{pop}"/>'
+        + ns["logo_block"](36, 5, 19) + T(36, 30.3, 4.7, f"{a} {b_}", PO, txt, 800, ls=.4) + nom(39, 9.4)
+        + steam(28, 67, 16, CREAM) + cup_glass(31, 70.5, 44, 38) + "".join(fr(n, x, y, s) for n, (x, y, s) in zip(fl, F4)) + seal(59.5, 61.5, 10.8) + foot(72))
+    m, mh = carte(BD/2, 12, 52)
+    A_side = (f'<rect width="{BD}" height="135" fill="{light}"/>' + m + T(BD/2, 64, 6.2, "Marque belge", PO, txt, 800) + T(BD/2, 69, 2.9, "créatrice de thés et d'infusions", PO, txt, 600) + side(76.5 if len(fl) > 2 else 80, 107.5))
+    # dessus : logo Teatower seul, en encadre (Nicolas 17/12), aussi en haut de la face avant ; pas de drapeau autour
+    A_top = f'<rect width="72" height="{BD}" fill="{pop}"/>' + ns["logo_block"](36, BD/2-16.6, 36)
+    # ---- piste B : le drapeau descend du dessus sur l'avant
+    fh = 19
+    flag = lambda w, h: "".join(f'<rect x="{w/3*j:.2f}" width="{w/3+.05:.2f}" height="{h}" fill="{q}"/>' for j, q in enumerate((NOIR, JAUNE, ROUGE)))
+    rub = lambda cx, y, w: f'<rect x="{cx-w/2+.4}" y="{y+.7}" width="{w}" height="10" rx="1.2" fill="#000" opacity=".22"/><rect x="{cx-w/2}" y="{y}" width="{w}" height="10" rx="1.2" fill="{CREAM}"/>' + T(cx, y+7, 5.8, "MARQUE BELGE", PO, INK, 600, ls=.5)
+    B_front = (f'<rect width="72" height="135" fill="{base}"/>' + rays(35, 91) + f'<circle cx="35" cy="91" r="28" fill="{pop}"/>' + flag(72, fh) + f'<rect y="{fh}" width="72" height=".9" fill="{CREAM}"/>' + rub(36, 4.5, 56)
+        + ns["logo_block"](36, 23, 17) + T(36, 44.5, 4.3, f"{a} {b_}", PO, txt, 800, ls=.4) + nom(52.6, 8.8)
+        + steam(33, 76, 12, CREAM, sw=1.6) + cup_white(32.5, 79.5, 40, 29.5) + "".join(fr(n, x, y + .5, s) for n, (x, y, s) in zip(fl, F4)) + foot(72))
+    B_side = (f'<rect width="{BD}" height="135" fill="{light}"/><rect width="{BD}" height="{fh}" fill="{ROUGE}"/><rect y="{fh}" width="{BD}" height=".9" fill="{CREAM}"/>'
+        + T(BD/2, 9, 5.8, "Marque belge", PO, CREAM, 800) + T(BD/2, 14.5, 2.9, "créatrice de thés et d'infusions", PO, CREAM, 600) + T(BD/2, 33, 6.5, "La recette", "Caveat", dark) + side(43.5, 107.5) + carte(BD/2, 74, 37)[0])
+    B_top = A_top
+    out = dict(name=c["name"], defs=gb.DEFS)
+    for q, f in (("A", (A_front, A_side, A_top)), ("B", (B_front, B_side, B_top))):
+        ns["etui"] = lambda *_, f=f: f
+        out[q] = dict(front=f[0], side=f[1], top=f[2], box=ns["box_E"](0, 0, BD, N))
+    return out
+R = [make(r, i) for i, r in enumerate(("279", "735", "631", "880"))]
+css = open(os.path.join(B, "fonts_local.css"), encoding="utf-8").read() + "@font-face{font-family:Poppins;font-weight:800;src:url(poppins800.woff)}"
+HEAD = '''<defs><radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#FBF7F2"/><stop offset="1" stop-color="#E9DFD5"/></radialGradient>
+<filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter></defs>'''
+def lab(x, y, t, s=26, w=600): return f'<text x="{x}" y="{y}" font-family="Poppins" font-weight="{w}" font-size="{s}" fill="#4A2E1F" text-anchor="middle">{t}</text>'
+def page(nm, W, H, body):
+    open(os.path.join(B, nm), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">{HEAD}<rect width="{W}" height="{H}" fill="url(#bg)"/>{body}</svg></body></html>')
+def flat(r, svg, w, x, y, k): return f'<rect x="{x+10}" y="{y+14}" width="{w*k}" height="{135*k}" fill="#3a2a22" opacity=".16" filter="url(#blur)"/><svg x="{x}" y="{y}" width="{w*k}" height="{135*k}" viewBox="0 0 {w} 135" overflow="hidden">{r["defs"]}{svg}</svg>'
+NOTE = "72 × 76 × 135 mm · maquette de travail, pas un BAT"
+for q in "AB":
+    page(f"v3_{q}_boites.html", 2300, 1000, "".join(f'<g transform="translate({70+i*555} 770) scale(1.28)">{r[q]["box"]}</g>' + lab(325+i*555, 915, r["name"]) for i, r in enumerate(R)) + lab(1150, 972, NOTE, 19, 400))
+    r = R[0]
+    page(f"v3_{q}_zoom.html", 1700, 1120, flat(r, r[q]["front"], 72, 90, 60, 7.2) + flat(r, r[q]["side"], BD, 740, 60, 7.2) + flat(R[3], R[3][q]["front"], 72, 1400, 60, 3.6) + flat(R[2], R[2][q]["front"], 72, 1400, 580, 3.6))
+print("ok")
