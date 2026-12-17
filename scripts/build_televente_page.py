@@ -363,11 +363,13 @@ def main():
            and id(r) not in handled and id(r) not in nrp_ids
            and r["pid"] not in merch_pids]
     # Les magasins PRIORITAIRES (cf. PRIORITE_PIDS) passent devant tout le reste.
-    anti = sorted([r for r in due if r["overdue_days"] <= DORMANT_THRESHOLD],
+    # Un PRIORITAIRE a toujours un creneau, meme tres en retard : sinon il tombe dans le
+    # bloc win-back (sans jour) et plus il est oublie, moins il est appele (REGLES §24).
+    anti = sorted([r for r in due if r["overdue_days"] <= DORMANT_THRESHOLD or r.get("priorite")],
                   key=lambda r: (0 if r.get("priorite") else 1,
                                  0 if r.get("suivi_impl") else 1,
                                  -r["overdue_days"], -int(r["avg_mois"])))
-    winback = sorted([r for r in due if r["overdue_days"] > DORMANT_THRESHOLD],
+    winback = sorted([r for r in due if r["overdue_days"] > DORMANT_THRESHOLD and not r.get("priorite")],
                      key=lambda r: (0 if r.get("priorite") else 1,
                                     -r["overdue_days"], -int(r["avg_mois"])))
     urgences = charger_urgences(DATA / "televente_urgences.json")

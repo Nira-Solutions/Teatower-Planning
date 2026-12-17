@@ -83,6 +83,13 @@ FORCE_TELEVENTE_PIDS = {
     113445,  # D-trois SRL - Proxy Delhaize Saint-Severin (Nicolas 20/11/2026) : plus de
              # responsable sur place pour valider, refs absentes de la camionnette
              # (Mammy Granny, cookies) -> suivi telephonique Vanessa.
+    # ANGLES MORTS retrouves le 17/12/2026 (REGLES §24) : dans aucune des deux listes
+    # a cause du libelle de la fiche -> suivi telephonique Vanessa.
+    3272,    # UNIC S.A. Carrefour Florenville (trop loin pour le merch, Nicolas 16/12/2026)
+    8869,    # Intermarche Anhee - derniere commande 23/04/2026
+    120491,  # Intermarche Herve - derniere commande 23/04/2026
+    120156,  # Delhaize Liege Ardente - derniere commande 10/03/2026
+    3171,    # Carrefour Market Hannut - derniere commande 23/04/2026
     # 123069 Carrefour Market Bievre : RETIRE le 08/10/2026, le magasin commande
     #        via l'EDI Carrefour -> tag [NO-MERCH], ni visite ni appel.
 }
@@ -123,6 +130,10 @@ PLATEFORME_PIDS = {
 # Cle = pid Odoo, valeur = motif affiche a Vanessa.
 PRIORITE_PIDS = {
     123144: "bon client jamais visite depuis le 02/07 — ne pas louper",
+    8869: "hors planning depuis avril — le 17/11 : « passe via centrale », à confirmer avec Christophe",
+    120491: "hors planning depuis mai — rappel du 17/11 jamais fait : demander Antoine, jeudi matin",
+    120156: "hors planning depuis mai — injoignable le 17/11, demander Kevin Demarteau",
+    3171: "hors planning depuis avril — mail envoyé le 17/11, relancer",
 }
 
 # BASCULES AUTOMATIQUES (REGLES §14) : ecrites par check_couverture_gms.py.
@@ -176,10 +187,9 @@ IMPL_AUTO_DAYS = 75    # auto-detection implantation : 1ere SO d'un nouveau maga
                        # (so_count==1) datant de <= 75j = implantation -> suivi J+15
                        # automatique, SANS tag manuel. Tag [IMPL date] = override.
 
-GMS_PARENT_NAMES = ["Delhaize Le Lion", "Carrefour Belgium"]
-GMS_NAME_TOKENS = ["Intermarch", "Spar ", "Spar-", " AD ", "AD Delhaize",
-                   "Proxy Delhaize", "Affili", "Carrefour Market", "Carrefour Hyper",
-                   "Hyper Carrefour", "Carrefour Express", "CARREFOUR MARKET", "Delhaize "]
+# Reconnaissance des enseignes : module partage avec le merch (REGLES §24)
+from gms_match import canon, is_gms  # noqa: E402
+
 NUMERIC_PREFIX_RE = re.compile(r"^\s*\d{4,}\s*[-_:.\s]*")
 # Tag d'issue d'appel pose par Vanessa dans res.partner.comment :
 #   [APPEL AAAA-MM-JJ REFUS]  -> refus de commander : reset cadence (revient a +cible)
@@ -222,19 +232,6 @@ def parse_appels(comment):
             if last_nrp is None or d > last_nrp:
                 last_nrp = d
     return last_refus, last_nrp
-
-
-def is_gms(name, parent_name):
-    # Comparaison INSENSIBLE A LA CASSE : les fiches Odoo sont saisies au petit
-    # bonheur (« DELHAIZE BOONDAEL » en capitales ne matchait pas le token
-    # « Delhaize  »). Le magasin basculait alors sur le pid de FACTURATION au
-    # lieu du pid magasin -> pools merch et televente desalignes, exclusivite
-    # cassee et bascule automatique sans effet (cf. REGLES §14, 02/09/2026).
-    pn = (parent_name or "").casefold()
-    nm = (name or "").casefold()
-    if pn and any(c.casefold() in pn for c in GMS_PARENT_NAMES):
-        return True
-    return any(tok.casefold() in nm for tok in GMS_NAME_TOKENS)
 
 
 def clean_name(raw):
@@ -316,6 +313,7 @@ def main():
             pids.add(s["partner_shipping_id"][0])
         if s["partner_id"]:
             pids.add(s["partner_id"][0])
+    pids |= {canon(p) for p in pids}
     partners = models.execute_kw(DB, uid, PASSWORD, "res.partner", "read", [list(pids)],
         {"fields": ["id", "name", "parent_id", "street", "zip", "city",
                     "phone", "mobile", "email", "comment", "sale_warn"]})
@@ -324,16 +322,16 @@ def main():
     store_dates = defaultdict(list)
     so_to_store = {}
     for s in sos:
-        ship = s["partner_shipping_id"][0] if s["partner_shipping_id"] else None
-        bill = s["partner_id"][0] if s["partner_id"] else None
+        ship = canon(s["partner_shipping_id"][0]) if s["partner_shipping_id"] else None
+        bill = canon(s["partner_id"][0]) if s["partner_id"] else None
         store_pid = ship or bill
         p = pmap.get(store_pid, {})
         parent = p.get("parent_id")[1] if p.get("parent_id") else ""
-        ok = is_gms(p.get("name"), parent)
+        ok = is_gms(p.get("name"), parent, store_pid)
         if not ok and bill:
             bp = pmap.get(bill, {})
             bparent = bp.get("parent_id")[1] if bp.get("parent_id") else ""
-            ok = is_gms(bp.get("name"), bparent)
+            ok = is_gms(bp.get("name"), bparent, bill)
             if ok:
                 store_pid = bill
                 p = bp

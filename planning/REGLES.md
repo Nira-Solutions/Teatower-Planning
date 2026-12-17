@@ -538,3 +538,11 @@ Le back-office de l'Hyper Ans exige (mail du 10/12/2026) : toute marchandise pas
 ## 23. Carrefour Market Remouchamps (#5878) — note « **n** » à chaque passage (REGLE DURE, 2026-12-14)
 Consigne de Nicolas du 14/12/2026 : à chaque passage chez CM Remouchamps, le planning affiche en note un **n** en gras.
 - Automatique : `NOTES_FIXES` dans `scripts/build_planning_page.py` (clé = pid Odoo), en plus de la note du jour.
+
+## 24. Aucun magasin client hors des deux listes (REGLE DURE, 2026-12-17)
+Cas déclencheur : Carrefour Florenville, client actif, n'était ni chez Gilles ni chez Vanessa. Les scripts cherchaient « Carrefour Market / Hyper / Express » ; la fiche s'appelle « UNIC S.A. Carrefour Florenville ». Le contrôle §14 ne voyait rien : il part des listes, pas d'Odoo.
+1. **Une seule règle de reconnaissance** : `scripts/gms_match.py`, utilisée par les deux pools (enseigne seule, sans casse ni accents, fautes courantes comprises). Ne plus remettre de liste de libellés dans un autre script.
+2. **Fiches en double / contacts de livraison** : `ALIAS_PIDS` dans `gms_match.py` → les commandes comptent pour la fiche de référence.
+3. **Contrôle obligatoire après les deux pools** : `scripts/check_angles_morts.py`. Il part des commandes Odoo sur 24 mois et sort (a) les magasins dans aucune liste, (b) les magasins télévente sans contact depuis plus de 90 jours. Ne pas publier un planning sans avoir tranché chaque ligne (a) : liste merch, liste télévente, `[ARRET` ou `EXCLUSIONS` avec motif.
+4. **Un prioritaire télévente a toujours un créneau**, même au-delà de 90 jours de retard (avant, il tombait dans le bloc win-back, sans jour).
+5. Les rappels notés par Vanessa (« RETEL … ») doivent être convertis en tags `[APPEL …]` avant chaque génération, sinon la file ne les voit pas.

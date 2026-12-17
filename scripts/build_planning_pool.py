@@ -53,26 +53,8 @@ DB = "tsc-be-tea-tree-main-18515272"
 USER = "nicolas.raes@teatower.com"
 PASSWORD = os.environ["ODOO_PWD"]
 
-# Patterns identifiant un magasin GMS
-GMS_PARENT_NAMES = [
-    "Delhaize Le Lion",
-    "Carrefour Belgium",
-]
-GMS_NAME_TOKENS = [
-    "Intermarch",
-    "Spar ",
-    "Spar-",
-    " AD ",
-    "AD Delhaize",
-    "Proxy Delhaize",
-    "Affili",  # Affilié XXX - Delhaize/AD/...
-    "Carrefour Market",
-    "Carrefour Hyper",
-    "Hyper Carrefour",
-    "Carrefour Express",
-    "CARREFOUR MARKET",
-    "Delhaize ",
-]
+# Reconnaissance des enseignes : module partage avec la televente (REGLES §24)
+from gms_match import canon, is_gms
 
 # INCLUSIONS EXPLICITES (hors pattern GMS) - magasins/officines suivis par le
 # merchandiser sur decision de Nicolas. Ils n'ont aucun token d'enseigne GMS dans
@@ -223,14 +205,7 @@ def is_gms_partner(partner, parent_name):
     # Inclusions explicites (pharmacies, independants hors enseigne) - cf. EXTRA_MERCH_PIDS
     if partner.get("id") in EXTRA_MERCH_PIDS:
         return True
-    if parent_name:
-        for chain in GMS_PARENT_NAMES:
-            if chain in parent_name:
-                return True
-    for token in GMS_NAME_TOKENS:
-        if token in name:
-            return True
-    return False
+    return is_gms(name, parent_name, partner.get("id"))
 
 
 def compute_tier(avg_mois, first_so_date=None, today=None, so_count=0):
@@ -387,6 +362,7 @@ def main():
     for ap in arret_partners:
         pids.add(ap["id"])
 
+    pids |= {canon(p) for p in pids}  # fiches de reference des doublons (gms_match)
     print(f"[*] Read {len(pids)} partners...")
     partners = models.execute_kw(
         DB, uid, PASSWORD,
@@ -420,8 +396,8 @@ def main():
     })
 
     for s in sos:
-        ship_pid = s["partner_shipping_id"][0] if s["partner_shipping_id"] else None
-        billing_pid = s["partner_id"][0] if s["partner_id"] else None
+        ship_pid = canon(s["partner_shipping_id"][0]) if s["partner_shipping_id"] else None
+        billing_pid = canon(s["partner_id"][0]) if s["partner_id"] else None
         store_pid = ship_pid or billing_pid
         if not store_pid:
             continue
@@ -517,7 +493,7 @@ def main():
     # 5) Dernière "visite réassort" = dernier picking done par store_pid
     last_picking = {}
     for pk in pickings:
-        ppid = pk["partner_id"][0] if pk["partner_id"] else None
+        ppid = canon(pk["partner_id"][0]) if pk["partner_id"] else None
         if ppid in store_agg:
             d = date.fromisoformat(pk["date_done"][:10]) if pk["date_done"] else None
             if d:
