@@ -24,11 +24,12 @@ def add(me, loc=(0, 0, 0), rz=0, mats=(), smooth=False, bevel=0, seg=3):
         for p in me.polygons: p.use_smooth = True
     if bevel: b = o.modifiers.new("b", "BEVEL"); b.width = bevel; b.segments = seg; b.limit_method = "ANGLE"; b.harden_normals = False
     return o
+TEX = os.environ.get("TEX", "tex")   # tex = V8 (BP), tex9 = V9
 BASE = {"279": "#FF9FC6", "735": "#FFC55C", "631": "#A8E29B", "880": "#9DD0F7"}
 MB = {}
 def boite(ref, x, y, z, rz):
     W, D, H = 9.5, 9.2, 15.8; me = bpy.data.meshes.new("boite"); bm = bmesh.new(); uv = bm.loops.layers.uv.new()
-    if ref not in MB: MB[ref] = [mat(f"{ref}{k}", img=f"tex_{ref}_{k}.png", rough=.42, coat=.12, bump=.05) for k in ("front", "side", "top")] + [mat(f"{ref}u", BASE[ref], rough=.45)]
+    if ref not in MB: MB[ref] = [mat(f"{ref}{k}", img=f"{TEX}_{ref}_{k}.png", rough=.42, coat=.12, bump=.05) for k in ("front", "side", "top")] + [mat(f"{ref}u", BASE[ref], rough=.45)]
     v = [bm.verts.new((sx*W/2, sy*D/2, h)) for h in (0, H) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     for idx, mi, uvs in (((0, 1, 5, 4), 0, 1), ((1, 2, 6, 5), 1, 1), ((4, 5, 6, 7), 2, 1), ((2, 3, 7, 6), 3, 1), ((3, 0, 4, 7), 1, 1), ((3, 2, 1, 0), 3, 1)):
         f = bm.faces.new([v[i] for i in idx]); f.material_index = mi
@@ -119,7 +120,7 @@ if MODE == "scene":
     for i in range(len(pr)-1): bm.faces.new((a[i], b[i], b[i+1], a[i+1]))
     bm.to_mesh(me); add(me, mats=[mat("fond", "#F8C6D2", rough=.85)], smooth=True)
     cyl(8.8, 3.2, (-23.4, 0, 0), "#E8573F"); bloc(16, 14, 6.2, (-7.0, 5.5, 0), "#FBF1EE", 6); cyl(8.6, 5.2, (11.2, 4.2, 0), "#8F5BD0"); bloc(15, 13.5, 1.8, (27.4, 0, 0), "#F2B233", -8)
-    boite("279", -23.4, -.2, 3.2, -24); boite("735", -7.0, 4.6, 6.2, -14); boite("631", 11.2, 4.0, 5.2, -20); boite("880", 27.4, -.2, 1.8, -27)
+    boite("279", -23.4, -.2, 3.2, -24 if TEX == "tex" else -36); boite("735", -7.0, 4.6, 6.2, -14); boite("631", 11.2, 4.0, 5.2, -20); boite("880", 27.4, -.2, 1.8, -27)
     tasse(0.2, -13.5, 0, 0)
     # infusette pyramide seche posee devant, avec son etiquette a plat
     s = sachet((13.2, -19.5, .03), 3.9, 14); m = mat("coton2", "#FFFFFF", rough=.9)
@@ -135,6 +136,35 @@ elif MODE == "display":
     display8(-31, 0, 22); display8(33, 10, -24)
     lampe((-190, -330, 330), (0, 0, 80), 170, 900000, "#FFFAF5"); lampe((260, -300, 180), (0, 0, 80), 200, 330000); lampe((0, 60, 420), (0, 60, 0), 200, 230000)
     camera((0, -430, 150), (1, 0, 83), 81, 425, 11); RAT = 1.2
+elif MODE == "concurrence":
+    # V9 : rayon the de GMS, 3 tablettes ; Teatower = 8 faces (2 par recette) a hauteur des yeux, entre de vrais concurrents (concurrents.py)
+    import json
+    CC = json.load(open(os.path.join(B, "conc.json")))
+    def conc(k, x, y, z, rz):
+        c = CC[k]; w, d, h = c["w"], c["d"], c["h"]; me = bpy.data.meshes.new("conc"); bm = bmesh.new(); uv = bm.loops.layers.uv.new()
+        if k not in MB: MB[k] = [mat("c"+k, img=f"tex9c_{k}.png", rough=.4, coat=.15), mat("u"+k, c["col"], rough=.45)]
+        v = [bm.verts.new((sx*w/2, sy*d/2, q)) for q in (0, h) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for j, idx in enumerate(((0, 1, 5, 4), (1, 2, 6, 5), (4, 5, 6, 7), (2, 3, 7, 6), (3, 0, 4, 7), (3, 2, 1, 0))):
+            f = bm.faces.new([v[i] for i in idx]); f.material_index = 0 if j == 0 else 1
+            for l, u in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = u
+        bm.to_mesh(me); add(me, (x, y, z), rz, MB[k], bevel=.06)
+    W.node_tree.nodes["Background"].inputs[0].default_value = lin("#FFFFFF"); W.node_tree.nodes["Background"].inputs[1].default_value = .42
+    bloc(260, 1, 130, (0, 18, -30), "#DAD7D3", rough=.8, bevel=0); Zs = (0, 23.5, 47)
+    for z in (*Zs, 70.5): bloc(230, 33, 1.6, (0, 1.5, z-1.6), "#F7F6F4", rough=.35, bevel=.1); bloc(230, .25, 2.6, (0, -15.3, z-2.6), "#FFFFFF", rough=.3, bevel=.05)
+    T3 = [("279", 2), ("735", 2), ("631", 2), ("880", 2)]
+    RANGS = (("lip1", 2), ("lip5", 2), ("lip2", 2), ("lip4", 2), ("lip3", 2), ("twi1", 2), ("twi2", 2), ("twi3", 1)), (("puk4", 2), ("puk1", 2), ("puk3", 2), *T3, ("yog2", 2), ("yog1", 2), ("yog3", 2), ("yog4", 1)), (("kus1", 2), ("kus2", 2), ("cli1", 2), ("cli2", 2), ("cli3", 2), ("puk2", 2), ("puk1", 1), ("yog4", 2), ("yog1", 1), ("twi3", 2))
+    for z, rg in zip(Zs, RANGS):
+        larg = lambda k: 9.5 if k in BASE else CC[k]["w"]; tot = sum((larg(k)+.4)*n for k, n in rg); x = -tot/2; q = 0
+        for k, n in rg:
+            xx = x + (larg(k)+.4)*n/2; bloc(5.2, .12, 2.1, (xx, -15.5, z-2.35), "#FFFDF4", rough=.5, bevel=.02)
+            for _ in range(n):
+                w = larg(k)+.4; q += 1; haut = 1 if k in BASE or CC[k]["h"] > 9 else 2
+                for p in range(2):
+                    for e in range(haut):
+                        a = (k, x+w/2+.07*math.sin(q*3+p+e), -9.6+p*9.6+.15*math.cos(q*5+e), z+(e*CC[k]["h"] if e else 0), 1.1*math.sin(q*3.1+p*5+e*2)); (boite if k in BASE else conc)(*a)
+                x += w
+    lampe((-35, -110, 120), (0, 0, 33), 90, 150000, "#FFF9F2"); lampe((70, -110, 60), (0, 0, 30), 90, 52000)
+    camera((-10, -225, 46), (0, 0, 32.5), 52, 215, 14); RAT = .58
 else:
     W.node_tree.nodes["Background"].inputs[0].default_value = lin("#FFFFFF"); W.node_tree.nodes["Background"].inputs[1].default_value = .35
     # rayon : 2 tablettes blanches, 3 faces par recette
