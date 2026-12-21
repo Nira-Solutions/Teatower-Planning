@@ -411,3 +411,7 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 ## 2026-12-17 — Delhaize Bouge : 14 jours max + note stock réserve (Nicolas)
 - Gilles est passé le jeu 17/12 (avancé d'un jour, S07065) : stop du ven 18/12 retiré. Fernelmont 13:20, retour 14:40 (OSRM ×1,15).
 - Cadence 14 j (REGLES §5 et §25), note permanente. Prochain passage mer 30/12 (le 14e jour tombe le 31/12), puis au plus tard le 13/01.
+
+## 2026-12-21 — Gilles absent le mardi 29/12 (Nicolas)
+- Mar 29/12 (S53) passé en jour off dans `planning_data.py` : aucune tournée merch.
+- Delhaize Recogne #122091 déplacé au mer 30/12 après Bouge (09:10) : 10:40-11:05, 15 j depuis le 15/12. Base → Bouge → Recogne → base : 192 km, retour 12:01 (OSRM ×1,15). Prochain passage Recogne ~13/01.

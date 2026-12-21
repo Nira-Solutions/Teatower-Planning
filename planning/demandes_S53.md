@@ -3,6 +3,7 @@
 | Quand | Magasin | Demande |
 |---|---|---|
 | Lun 28/12 | — | Gilles toute la journée en préparation magasins + livraison (Nicolas 15/12) : aucune visite merch |
-| Mar 29/12 | Delhaize Recogne #122091 | Passage toutes les 2 semaines (déjà placé) ; suivant ~12/01 |
+| Mar 29/12 | — | **Gilles absent (Nicolas 21/12) : aucune tournée merch** |
+| Mer 30/12 | Delhaize Recogne #122091 | Passage toutes les 2 semaines — déplacé du mar 29/12 (Gilles absent), 15 j ; suivant ~13/01 |
 | Mer 30/12 | Delhaize Bouge #114681 | Tous les 14 jours MAX (déjà placé, vu le 17/12) ; suivant au plus tard mer 13/01 |
 | Dès le 11/01 | Hyper Carrefour Marche #6999 | David veut discuter d'un rayon d'un mètre de facing : repasser à partir de la 2e semaine de janvier (Gilles, Slack 15/12) |
