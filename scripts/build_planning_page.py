@@ -26,6 +26,7 @@ OUT = Path(__file__).resolve().parent.parent / "planning" / "index.html"
 NOTES_FIXES = {
     5878: "<strong>n</strong>",  # Carrefour Market Remouchamps (Nicolas 14/12/2026, REGLES §23)
     114681: "<strong>Vérifier le stock en réserve avant de remplir.</strong>",  # Delhaize Bouge (Nicolas 17/12/2026, REGLES §25)
+    2952: "<strong>Stock à vérifier avant remplissage.</strong>",  # AD Delhaize Fernelmont (demande de Marie, Nicolas 21/12/2026, REGLES §26)
 }
 
 

@@ -552,3 +552,11 @@ Cas déclencheur : Carrefour Florenville, client actif, n'était ni chez Gilles 
 Le magasin veut absolument un passage **tous les 14 jours** (Gilles et Nicolas, 17/12/2026). Ne jamais le reporter au-delà ; si le 14e jour est férié ou complet, passer **avant**.
 - Note affichée à chaque passage : « **Vérifier le stock en réserve avant de remplir** » (`NOTES_FIXES` dans `scripts/build_planning_page.py`).
 - Code : `CADENCE_OVERRIDE_PID[114681] = 14` ; `FORCE_MERCH_PIDS` (jamais en télévente).
+
+## 26. AD Delhaize Fernelmont (#2952) — « Stock à vérifier avant remplissage » à chaque passage (REGLE DURE, 2026-12-21)
+À la demande de Marie (magasin), transmise par Nicolas le 21/12/2026 : le merchandiser vérifie le stock avant de remplir.
+- Note affichée à chaque passage : « **Stock à vérifier avant remplissage.** » (`NOTES_FIXES` dans `scripts/build_planning_page.py`).
+- S'ajoute au §17 (21 j maximum, mar/ven ≥ 13:20).
+
+## 27. Delhaize Amay (#124178) — ARRÊT (2026-12-21)
+Nicolas, 21/12/2026 : « Delhaize Amay stop ». Fiche Odoo : `[ARRET 2026-12-21]` + `sale_warn = block`. Plus de livraison, de visite ni d'appel télévente (était dans le pool télévente de Vanessa).
