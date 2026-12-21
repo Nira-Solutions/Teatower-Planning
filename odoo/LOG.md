@@ -516,3 +516,7 @@ Note technique: action_apply_inventory renvoie None → fault XML-RPC "cannot ma
 - Doublon détecté : la création des retours a déclenché les orderpoints ROC (trigger auto) qui ont régénéré le besoin dans ROC/INT/00111 (92 moves à 12:30, 7 dans 00113 à 12:36) → 00111 + 00113 = 1503 u pour un besoin réel de 1087 u.
 - Correction (décision Nicolas « annuler ce qui est en trop ») : ROC/INT/00113 annulé ; ROC/INT/00111 recalé produit par produit sur max − (stock + entrants − sortants) : 53 produits augmentés (+126 u, dont 7 nouvelles lignes ex-00110), 0 réduit. 00111 = transfert unique, 141 produits, 1087 u, 617 réservées, prio étoile. Orderpoints ROC : qty_to_order = 0 partout.
 - Effet de bord : orderpoints TT déclenchés pendant les opérations → 7 OF (TT/MO/07346-07352) + lignes ajoutées/augmentées dans PO brouillons P00667/P00675/P00676/P00679 ; prévisionnel TT ≤ max + 13 u, laissé tel quel.
+- MAJ 21/12 (OF) : revue des 7 OF créés par les orderpoints TT pendant les corrections ROC (TT/MO/07346-07352, aucun démarré). Critère : prévisionnel TT sans l'OF < min de la règle.
+  - Annulés (action_cancel, pas d'unlink) : 07347 V0710 30 u (sans OF 59 ≥ min 56,2), 07348 V0632 30 u (57 ≥ 55), 07352 I0836 50 u (68 ≥ 57,5). qty_to_order = 0 après annulation, aucun OF recréé.
+  - Gardés : 07346 V0828 60 u (74 < 74,1), 07349 V0826 30 u (61 < 61,6), 07350 V0839 30 u (55 < 55,7), 07351 C0203 16 u (−10 < 3).
+  - Hors périmètre : 07339-07345 créés par le planificateur avant 12:04, non touchés. PO brouillons non touchés.
