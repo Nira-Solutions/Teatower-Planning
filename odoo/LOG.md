@@ -506,3 +506,9 @@ Note technique: action_apply_inventory renvoie None → fault XML-RPC "cannot ma
   - Boutiques: OP 16219 LIEGE reverté auto→manual (aucun OP 05V0852 en NAM/WAT/ROC).
   - TT: couvert par le buffer A (déjà 1/3, inchangé).
 - Bilan global: 55 OP boutiques en manual (54 + 05V0852 LIEGE), 24 OP TT min/max abaissés. Aucun unlink, seuls trigger + min/max modifiés. Autres magasins/produits/TT triggers intacts.
+
+## 2026-12-21 — ROC/INT/00109 validé par erreur (TT/Stock → ROC/Stock)
+- Contenu : 106 lignes, 478 u, origine orderpoints (OP/356xx-362xx), validé par Nicolas 12:04:26, sans lot ni colis ni chaînage aval. Reliquat ROC/INT/00110 validé aussi à 12:25 (35 u) → reliquat ROC/INT/00111 (412 u, confirmé) : non touchés.
+- Retour standard (wizard stock.return.picking, 478 u) : ROC/INT/00112 (id 78250) validé → TT +478, ROC −478.
+- Re-préparation : ROC/INT/00113 (id 78252), priorité étoile, prêt, 94 lignes (doublons produits fusionnés), 478 u, 436 réservées (A1000, A1158, V0793, A1154, V0638, C0197, V0727 partiels).
+- Anomalies : ROC négatif −1 sur A1105 et V0279 (vendus en boutique ou déjà négatifs avant).
