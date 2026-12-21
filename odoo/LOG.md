@@ -512,3 +512,7 @@ Note technique: action_apply_inventory renvoie None → fault XML-RPC "cannot ma
 - Retour standard (wizard stock.return.picking, 478 u) : ROC/INT/00112 (id 78250) validé → TT +478, ROC −478.
 - Re-préparation : ROC/INT/00113 (id 78252), priorité étoile, prêt, 94 lignes (doublons produits fusionnés), 478 u, 436 réservées (A1000, A1158, V0793, A1154, V0638, C0197, V0727 partiels).
 - Anomalies : ROC négatif −1 sur A1105 et V0279 (vendus en boutique ou déjà négatifs avant).
+- MAJ 21/12 (suite) : ROC/INT/00110 (7 lignes, 35 u) également validé par erreur → retour ROC/INT/00114 validé.
+- Doublon détecté : la création des retours a déclenché les orderpoints ROC (trigger auto) qui ont régénéré le besoin dans ROC/INT/00111 (92 moves à 12:30, 7 dans 00113 à 12:36) → 00111 + 00113 = 1503 u pour un besoin réel de 1087 u.
+- Correction (décision Nicolas « annuler ce qui est en trop ») : ROC/INT/00113 annulé ; ROC/INT/00111 recalé produit par produit sur max − (stock + entrants − sortants) : 53 produits augmentés (+126 u, dont 7 nouvelles lignes ex-00110), 0 réduit. 00111 = transfert unique, 141 produits, 1087 u, 617 réservées, prio étoile. Orderpoints ROC : qty_to_order = 0 partout.
+- Effet de bord : orderpoints TT déclenchés pendant les opérations → 7 OF (TT/MO/07346-07352) + lignes ajoutées/augmentées dans PO brouillons P00667/P00675/P00676/P00679 ; prévisionnel TT ≤ max + 13 u, laissé tel quel.
