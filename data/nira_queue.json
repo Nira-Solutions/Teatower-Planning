@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T10:40:17",
+  "updated": "2026-12-21T10:40:25",
   "tasks": [
     {
       "id": "h_odo_000",
@@ -3603,9 +3603,10 @@
       "id": "t093",
       "agent": "planning",
       "task": "S53 : Gilles absent mar 29/12, Recogne -> mer 30/12",
-      "status": "in_progress",
+      "status": "done",
       "started": "2026-12-21T10:40",
-      "request": "Gilles absent le 29/12, pas de tournee merch"
+      "request": "Gilles absent le 29/12, pas de tournee merch",
+      "finished": "2026-12-21T10:40"
     }
   ]
 }
