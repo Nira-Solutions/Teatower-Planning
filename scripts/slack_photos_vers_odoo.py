@@ -365,6 +365,13 @@ def main():
                     help="ne poser [VISITE] que pour les passages de moins de N jours "
                          "(un rattrapage d'historique ne doit pas gonfler les fiches)")
     args = ap.parse_args()
+    # 22/12/2026 : une mise a jour de LibreOffice a change la version de Python et
+    # perdu Pillow -> visites importees SANS photo. On s'arrete avant d'ecrire ;
+    # le rattrapage de 7 jours reprendra tout une fois le module reinstalle.
+    try:
+        import PIL, pillow_heif  # noqa: F401
+    except ImportError as e:
+        sys.exit(f"[X] module photo absent ({e.name}) : python -m pip install --user pillow pillow-heif")
 
     token = os.environ.get("SLACK_TOKEN") or token_depuis_claude()
     if not token:
