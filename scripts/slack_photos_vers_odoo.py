@@ -82,7 +82,8 @@ def messages_depuis(token, oldest_ts):
         if cursor:
             p["cursor"] = cursor
         d = slack("conversations.history", token, **p)
-        out += d.get("messages", [])
+        # Les check-lists postees par Nira citent les magasins : ce ne sont pas des visites.
+        out += [m for m in d.get("messages", []) if "Nira - agent" not in (m.get("text") or "")]
         cursor = d.get("response_metadata", {}).get("next_cursor")
         if not cursor:
             return out
