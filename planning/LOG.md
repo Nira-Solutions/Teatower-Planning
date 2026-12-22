@@ -419,3 +419,9 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 ## 2026-12-22 — Spar Clavier ajouté après Faimes (Nicolas)
 - Retour de Gilles autorisé à 16:00 ce mardi : Spar Clavier #124572 (MEDIUM, vu le 10/11) 15:10-15:35, retour 15:53 (OSRM ×1,15), +4 km.
 - 2 stops impossibles : meilleur duo (Villers-le-Bouillet + Huy) = retour 16:14.
+
+## 2026-12-22 — Tournée du mer 23/12 annulée, camionnette trop remplie (Nicolas)
+- Mer 23/12 (S52) passé en jour off. La ligne Marvin (Rocourt + Liège + Namur, fin de journée) est conservée.
+- CM Bastogne #2864, Spar Vaux-sur-Sûre #125094, Delhaize Etalle #5442, Delhaize Neufchâteau #117407 → mer 30/12, dans la boucle Recogne + Bouge : 6 stops, 274 km, retour 15:28 (OSRM ×1,15). Bastogne en 1er (« se présenter du matin »), Bouge en dernier (13 j, max 14 j).
+- Etalle : dernier passage réel 27/10 (fermé le 23/11), échéance 26/12 → ne plus reporter.
+- Hyper Boncelles #60001 non replacé : livré le 03/12 (S06928), MEDIUM 60 j, prochain ~01/02.
