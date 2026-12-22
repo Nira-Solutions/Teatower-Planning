@@ -27,7 +27,8 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ETAT = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Teatower" / "checklist_merch_etat.json"
 DEBUT = date(2026, 12, 21)          # pas de rappel sur l'historique d'avant la procedure
 CANAL_PUBLICATION = "C087KL3U6PL"  # #b2b-teatower, visible de toute l equipe (Nicolas 22/12/2026)
-SIGNATURE = "_Nira - agent_"
+TAGS = "👀 <@U0409L1SGP3> <@U01032Y31AL>"   # Jerome Carlier, Nicolas Raes (Nicolas 22/12/2026)
+SIGNATURE = TAGS + "\n_Nira - agent_"
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 
 
