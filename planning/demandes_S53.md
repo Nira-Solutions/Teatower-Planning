@@ -8,3 +8,6 @@
 | Mer 30/12 | Delhaize Bouge #114681 | Tous les 14 jours MAX (déjà placé, vu le 17/12) ; suivant au plus tard mer 13/01 |
 | Mer 30/12 | Bastogne #2864, Vaux-sur-Sûre #125094, Etalle #5442, Neufchâteau #117407 | Repris du mer 23/12 (tournée annulée, camionnette trop remplie, Nicolas 22/12). Etalle à ne plus reporter |
 | Dès le 11/01 | Hyper Carrefour Marche #6999 | David veut discuter d'un rayon d'un mètre de facing : repasser à partir de la 2e semaine de janvier (Gilles, Slack 15/12) |
+| À placer en priorité (pas le jeudi) | Delhaize Ottignies #6838 | Retiré du jeu 24/12 (Nicolas 22/12). TOP, vu le 01/12 ; passage demandé avant Noël ; Mme Galletas absente le jeudi |
+| Date à confirmer | Centrale Intermarché Gosselies / Superlog #124364 | Livraison du jeu 24/12 retirée (Nicolas 22/12) ; S07081 à livrer, prévue le 28/12 dans Odoo ; vendredi 01/01 férié |
+| Date à confirmer | Boutique Teatower Waterloo | Dépôt du jeu 24/12 retiré (Nicolas 22/12) ; transfert WAT/INT/00314 toujours ouvert |
