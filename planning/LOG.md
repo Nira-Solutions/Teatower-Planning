@@ -429,3 +429,4 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 ## 2026-12-22 — Jeu 24/12 allégé (Nicolas)
 - Retirés : centrale Intermarché Gosselies (Superlog), boutique Teatower Waterloo, Delhaize Ottignies #6838. Reports dans `demandes_S53.md`.
 - Restent : Naninne 09:02-09:27 → Maransart 10:17-10:42, 189 km, retour 11:59 (OSRM ×1,15).
+- Suite (Nicolas : « trop peu ») : 6 stops dus d'après le pool du 22/12. Naninne 09:01 → Hyper Jambes 09:35 → Hannut 10:40 → Sombreffe 11:52 → Fosses 13:11 → Delhaize Marche 14:34, 226 km, retour 15:22 (OSRM ×1,15). Sombreffe : trouvé fermé le lun 21/12 (ouvre à 13h le lundi). Maransart #113217 retiré : LOW, vu le 17/11, pas dû avant mi-février.
