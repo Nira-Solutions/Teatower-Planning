@@ -144,18 +144,59 @@ def controler(call, jour, stops, passages, plan):
     return out
 
 
+def cellules(ligne):
+    """Ligne texte -> [magasin, visite, commande, facture, note de credit, retour]."""
+    m = re.match(r"(\S+) \*(.+?)\* : (.*)", ligne)
+    ico, nom, reste = m.groups()
+    if "passage impossible" in reste or "aucune trace" in reste:
+        return [nom, f"{ico} {reste}", "–", "–", "–", "–"]
+    c = {"v": [], "c": [], "f": [], "n": [], "r": []}
+    for b in reste.split(" · "):
+        for cle, mot in (("n", "note de crédit "), ("f", "facture "), ("r", "retour "), ("c", "commande "), ("v", "photo ")):
+            if mot in b:
+                x = b.replace(mot, "").replace(" Peppol OK", "").replace(" envoyée par Peppol", "")
+                c[cle].append(x.replace("stock ", "").replace(" à réceptionner", ""))
+                break
+        else:                                   # « pas de commande », « livraison faite »
+            c["c"].append("livraison" if "livraison" in b else "–")
+    c["c"] = ["✅ " + x if re.match(r"S\d", x) else x for x in c["c"]]
+    v = "❌ sans photo" if c["v"] else "✅"
+    return [nom, v] + ["\n".join(c[k]) or "–" for k in ("c", "f", "n", "r")]
+
+
+def tableau(entete, lignes):
+    gras = lambda x: {"type": "rich_text", "elements": [{"type": "rich_text_section", "elements": [
+        {"type": "text", "text": x, "style": {"bold": True}}]}]}
+    return {"type": "table", "column_settings": [{"is_wrapped": True}] * len(entete),
+            "rows": [[gras(x) for x in entete]] + [[{"type": "raw_text", "text": x} for x in l] for l in lignes]}
+
+
+def section(x):
+    return {"type": "section", "text": {"type": "mrkdwn", "text": x}}
+
+
+def note(x):
+    return {"type": "context", "elements": [{"type": "mrkdwn", "text": x}]}
+
+
 def eur(x):
     return f"{x:,.2f}".replace(",", " ").replace(".", ",").replace(" ", ".") + " €"
 
 
-def poster(token, texte):
-    req = urllib.request.Request("https://slack.com/api/chat.postMessage",
-        data=json.dumps({"channel": CHANNEL, "text": texte, "unfurl_links": False}).encode(),
+def poster(token, texte, blocs=None, ts=None):
+    """Publie, ou remplace le message ts. `texte` = version de secours (notifications)."""
+    corps = {"channel": CHANNEL, "text": texte, "unfurl_links": False}
+    if blocs:
+        corps["blocks"] = blocs
+    if ts:
+        corps["ts"] = ts
+    req = urllib.request.Request(f"https://slack.com/api/chat.{'update' if ts else 'postMessage'}",
+        data=json.dumps(corps).encode(),
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=utf-8"})
     with urllib.request.urlopen(req, timeout=60) as r:
         d = json.loads(r.read())
     if not d.get("ok"):
-        raise RuntimeError(d.get("error"))
+        raise RuntimeError(f"{d.get('error')} {d.get('response_metadata', '')}")
 
 
 def main():
@@ -164,6 +205,7 @@ def main():
     g.add_argument("--soir", action="store_true"); g.add_argument("--matin", action="store_true")
     ap.add_argument("--jour", help="AAAA-MM-JJ (defaut : aujourd'hui)")
     ap.add_argument("--poster", action="store_true")
+    ap.add_argument("--remplacer", metavar="TS", help="met a jour un message deja poste")
     args = ap.parse_args()
     jour = date.fromisoformat(args.jour) if args.jour else date.today()
     cle = f"{'soir' if args.soir else 'matin'}|{jour}"
@@ -171,7 +213,7 @@ def main():
         etat = json.loads(ETAT.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         etat = {}
-    if args.poster and cle in etat:
+    if args.poster and cle in etat and not args.remplacer:
         print(f"[=] deja poste : {cle}"); return
 
     plan = jours_planning()
@@ -218,21 +260,36 @@ def main():
              f"{len(L)} magasins prévus, {sum(x[4] for x in L)} visités · commandes {eur(sum(x[2] for x in L))} HT"
              f" · notes de crédit {eur(sum(x[3] for x in L))} HT", ""] + [x[0] for x in L]
         t += ["", f"*{len(ouverts)} magasin(s) avec un point à terminer*" if ouverts else "*Tout est en ordre* 👌"]
+        blocs = [section("\n".join(t[:2])),
+                 tableau(["Magasin", "Visite", "Commande", "Facture", "Note de crédit", "Retour stock"],
+                         [cellules(x[0]) for x in L]),
+                 note("✅ fait (facture et note de crédit : reçues par Peppol) · 📤 envoyé, Peppol doit confirmer · "
+                      "⏳ à terminer · ❌ oubli · – rien à faire"),
+                 section(t[-1] + "\n" + SIGNATURE)]
     else:
-        t = []
+        t, rows = [], []
         for j in jours:
             o = [y for x in controler(call, j, list(stops_controles(plan[j])), passages, plan) for y in x[1]]
             if o:
                 t += [f"*{JOURS[j.weekday()].capitalize()} {j:%d/%m}*"] + [f"• {y}" for y in o]
+                rows += [[f"{JOURS[j.weekday()][:3]}. {j:%d/%m}"] + y.replace("*", "").split(" : ", 1) for y in o]
         if not t:
             print("[*] rien d'ouvert : pas de rappel"); return
         t = ["⏰ *Rappel : points merchandiser encore ouverts*"] + t
+        blocs = [section(t[0]), tableau(["Jour", "Magasin", "À faire"], rows), section(SIGNATURE)]
     texte = "\n".join(t + [SIGNATURE])
     print(texte)
+    for l in blocs[1]["rows"][1:]:
+        print(" | ".join(x["text"].replace("\n", " + ") for x in l))
     if not args.poster:
         print("\n[A BLANC] ajouter --poster pour publier"); return
     try:
-        poster(token, texte); etat[cle] = "slack"
+        try:
+            poster(token, texte, blocs, args.remplacer)
+        except RuntimeError as e:        # tableau refuse : on garde la version texte
+            print(f"[!] tableau refuse ({e}) -> version texte")
+            poster(token, texte, None, args.remplacer)
+        etat[cle] = "slack"
     except Exception as e:
         print(f"[X] Slack : {e} -> mail"); mail(f"Teatower — check-list merch du {jour:%d/%m}", texte); etat[cle] = "mail"
     ETAT.parent.mkdir(parents=True, exist_ok=True)
