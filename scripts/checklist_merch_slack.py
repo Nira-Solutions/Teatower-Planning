@@ -1,4 +1,4 @@
-"""Check-list merchandiser : planning compare a Odoo, postee dans #merchandiser.
+"""Check-list merchandiser : planning compare a Odoo, postee dans #b2b-teatower.
 
 Demande de Nicolas (22/12/2026). Pour chaque magasin prevu au planning :
 visite + photo, commande, facture + Peppol, note de credit + Peppol, retour stock.
@@ -16,7 +16,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from slack_photos_vers_odoo import (token_depuis_claude, resoudre, norm, CHANNEL, ALIAS,
+from slack_photos_vers_odoo import (token_depuis_claude, resoudre, norm, ALIAS,
                                     ODOO_URL, ODOO_DB, ODOO_USER, ODOO_PWD)
 from controle_visites_merch import (jours_planning, stops_controles, passages_slack,
                                     RX_IMPOSSIBLE, RX_RIEN_A_REMPLIR, EMAIL_TO, TZ)
@@ -26,6 +26,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ETAT = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Teatower" / "checklist_merch_etat.json"
 DEBUT = date(2026, 12, 21)          # pas de rappel sur l'historique d'avant la procedure
+CANAL_PUBLICATION = "C087KL3U6PL"  # #b2b-teatower, visible de toute l equipe (Nicolas 22/12/2026)
 SIGNATURE = "_Nira - agent_"
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 
@@ -185,7 +186,7 @@ def eur(x):
 
 def poster(token, texte, blocs=None, ts=None):
     """Publie, ou remplace le message ts. `texte` = version de secours (notifications)."""
-    corps = {"channel": CHANNEL, "text": texte, "unfurl_links": False}
+    corps = {"channel": CANAL_PUBLICATION, "text": texte, "unfurl_links": False}
     if blocs:
         corps["blocks"] = blocs
     if ts:

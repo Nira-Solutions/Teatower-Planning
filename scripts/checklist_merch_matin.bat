@@ -1,5 +1,5 @@
 @echo off
-REM Rappel du matin : points merchandiser encore ouverts, poste dans #merchandiser.
+REM Rappel du matin : points merchandiser encore ouverts, poste dans #b2b-teatower.
 REM Tache Windows "Teatower - Checklist merch (matin)", lun-ven 08:15.
 cd /d "C:\Users\FlowUP\OneDrive\Teatower"
 set PYTHONIOENCODING=utf8
