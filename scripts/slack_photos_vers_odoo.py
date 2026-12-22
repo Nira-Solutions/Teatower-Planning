@@ -313,7 +313,7 @@ def compresser(raw):
 # vont dans le texte complet de la note ET, extraites, dans un tag
 # [LOGISTIQUE date: ...] des notes internes de la fiche.
 LOGI_RE = re.compile(
-    r"jamais|toujours|uniquement|seulement|sonner|appeler|t[ée]l[ée]phon|tel:|"
+    r"contact|demander|mettre en note|jamais|toujours|uniquement|seulement|sonner|appeler|t[ée]l[ée]phon|tel:|"
     r"\b0\d{3}|demander apr[eè]s|responsable|g[ée]rant|mail|"
     r"lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|matin|apr[eè]s.?midi|"
     r"\d{1,2} ?h\b|ouvre|ferm[ée]|horaire|tou(t|s|tes) les \d|semaines|mois|"
@@ -340,6 +340,16 @@ def est_recap(texte):
 
 def html(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+# Noms ecrits par le terrain que le score de ressemblance ne tranche pas
+# (doublons de fiches, nom trop court) : fiche verifiee a la main le 22/12/2026.
+ALIAS = {
+    "delhaize fernelmont": 2952, "delhaize rochefort": 7693,
+    "delhaize bastogne": 8558, "delhaize materne": 113498,
+    "hyper carrefour marche": 6999, "intermarche gembloux": 123346,
+    "spar gembloux": 123297, "centrale intermarche": 124364,
+}
 
 
 # ------------------------------------------------------------------- main
@@ -430,6 +440,9 @@ def main():
             libelle = re.split(r"\s*(?:\.\.+|[;,]|\. |\s-\s)\s*", texte.split("\n")[0])[0].strip(" :;-.*>")
             urgence_seule = True
         r = resoudre(libelle, magasins)
+        apid = ALIAS.get(" ".join(norm(libelle).split()))
+        if apid:
+            r = (apid, dict(magasins).get(apid, f"#{apid}"), 99)
         for c in args.corriger:
             cle, _, cpid = c.rpartition("=")
             cjour, _, cdebut = cle.partition("|")

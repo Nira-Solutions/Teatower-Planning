@@ -8,8 +8,9 @@ cd /d "C:\Users\FlowUP\OneDrive\Teatower"
 REM --depuis = aujourd'hui. Le script est idempotent : une visite deja importee
 REM n'est pas re-postee (tag [VISITE] deja present sur la fiche).
 for /f %%d in ('powershell -NoProfile -Command "(Get-Date).ToString('yyyy-MM-dd')"') do set JOUR=%%d
+REM Depuis 7 JOURS (22/12/2026) : rattrape les soirs ou le jeton Slack avait expire.
 REM Depuis HIER (04/12/2026) : un passage poste apres 18:00 n'etait jamais repris.
-for /f %%d in ('powershell -NoProfile -Command "(Get-Date).AddDays(-1).ToString('yyyy-MM-dd')"') do set HIER=%%d
+for /f %%d in ('powershell -NoProfile -Command "(Get-Date).AddDays(-7).ToString('yyyy-MM-dd')"') do set HIER=%%d
 
 echo. >> scripts\reports\slack_visites.log
 echo ===== %DATE% %TIME% (depuis %JOUR%) ===== >> scripts\reports\slack_visites.log
