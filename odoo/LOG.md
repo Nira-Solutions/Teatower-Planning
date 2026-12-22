@@ -520,3 +520,8 @@ Note technique: action_apply_inventory renvoie None → fault XML-RPC "cannot ma
   - Annulés (action_cancel, pas d'unlink) : 07347 V0710 30 u (sans OF 59 ≥ min 56,2), 07348 V0632 30 u (57 ≥ 55), 07352 I0836 50 u (68 ≥ 57,5). qty_to_order = 0 après annulation, aucun OF recréé.
   - Gardés : 07346 V0828 60 u (74 < 74,1), 07349 V0826 30 u (61 < 61,6), 07350 V0839 30 u (55 < 55,7), 07351 C0203 16 u (−10 < 3).
   - Hors périmètre : 07339-07345 créés par le planificateur avant 12:04, non touchés. PO brouillons non touchés.
+
+## 2026-12-22 — Réassort Waterloo : WAT/INT/00314 complété (accord Nicolas)
+- Picking id 76993 : V0279 12 → 24 u (move 342298, 8 → 20), ajout A1100 4 u (move 345709), ajout I0728 6 u (move 345710). Tout réservé.
+- I0728 : Odoo compte 13 u à WAT alors que la boutique en demande → à recompter, ainsi que A1130 (7 u selon Odoo, non ajouté).
+- En rupture TT dans ce transfert : C0102, V0841, V0842, A1152, A1157 ; V0685 partiel (3/5).
