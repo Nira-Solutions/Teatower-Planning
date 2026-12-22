@@ -415,3 +415,7 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 ## 2026-12-21 — Gilles absent le mardi 29/12 (Nicolas)
 - Mar 29/12 (S53) passé en jour off dans `planning_data.py` : aucune tournée merch.
 - Delhaize Recogne #122091 déplacé au mer 30/12 après Bouge (09:10) : 10:40-11:05, 15 j depuis le 15/12. Base → Bouge → Recogne → base : 192 km, retour 12:01 (OSRM ×1,15). Prochain passage Recogne ~13/01.
+
+## 2026-12-22 — Spar Clavier ajouté après Faimes (Nicolas)
+- Retour de Gilles autorisé à 16:00 ce mardi : Spar Clavier #124572 (MEDIUM, vu le 10/11) 15:10-15:35, retour 15:53 (OSRM ×1,15), +4 km.
+- 2 stops impossibles : meilleur duo (Villers-le-Bouillet + Huy) = retour 16:14.
