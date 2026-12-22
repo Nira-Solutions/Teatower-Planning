@@ -16,6 +16,10 @@ echo. >> scripts\reports\slack_visites.log
 echo ===== %DATE% %TIME% (depuis %JOUR%) ===== >> scripts\reports\slack_visites.log
 "C:\Program Files\LibreOffice\program\python.exe" scripts\slack_photos_vers_odoo.py --depuis %HIER% --apply >> scripts\reports\slack_visites.log 2>&1
 
+REM Check-list planning / Odoo postee dans #merchandiser (Nicolas 22/12/2026).
+REM Une seule fois par jour ; rappel du matin : checklist_merch_matin.bat.
+"C:\Program Files\LibreOffice\program\python.exe" scripts\checklist_merch_slack.py --soir --poster >> scripts\reports\slack_visites.log 2>&1
+
 REM Urgences televente J+1 (REGLES 16) : responsable absent a la visite ->
 REM appel de Vanessa le jour ouvre suivant. La page televente est regeneree
 REM dans le clone planning (il porte les pools a jour), sur la SEMAINE DEJA
