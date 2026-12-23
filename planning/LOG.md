@@ -430,3 +430,10 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 - Retirés : centrale Intermarché Gosselies (Superlog), boutique Teatower Waterloo, Delhaize Ottignies #6838. Reports dans `demandes_S53.md`.
 - Restent : Naninne 09:02-09:27 → Maransart 10:17-10:42, 189 km, retour 11:59 (OSRM ×1,15).
 - Suite (Nicolas : « trop peu ») : 6 stops dus d'après le pool du 22/12. Naninne 09:01 → Hyper Jambes 09:35 → Hannut 10:40 → Sombreffe 11:52 → Fosses 13:11 → Delhaize Marche 14:34, 226 km, retour 15:22 (OSRM ×1,15). Sombreffe : trouvé fermé le lun 21/12 (ouvre à 13h le lundi). Maransart #113217 retiré : LOW, vu le 17/11, pas dû avant mi-février.
+
+## 2026-12-23 — Carrefour Market Grâce-Hollogne placé le jeu 31/12 (Nicolas)
+- #113627 : client mécontent, pas de visite merch ni de retour des glacés. 09:19-10:04, 87 km, retour 10:54 (OSRM ×1,15). Lun préparation, mar Gilles absent, mer 30/12 plein, ven férié.
+- Dernière visite réelle 23/09 ; le « 06/11 » du pool est la livraison de S06715 (entrepôt), pas un passage.
+
+## 2026-12-23 — Delhaize Amay retiré de la page télévente (Nicolas)
+- #124178 déjà en ARRÊT depuis le 21/12 (REGLES §27) mais encore affiché : la page lisait le pool du 17/12.
