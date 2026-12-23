@@ -433,7 +433,7 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 
 ## 2026-12-23 — Carrefour Market Grâce-Hollogne placé le jeu 31/12 (Nicolas)
 - #113627 : client mécontent, pas de visite merch ni de retour des glacés. 09:19-10:04, 87 km, retour 10:54 (OSRM ×1,15). Lun préparation, mar Gilles absent, mer 30/12 plein, ven férié.
-- Dernière visite réelle 23/09 ; le « 06/11 » du pool est la livraison de S06715 (entrepôt), pas un passage.
+- Dernière visite réelle 28/10 (responsable absent) ; le « 06/11 » du pool est la livraison de S06715 (entrepôt), pas un passage.
 
 ## 2026-12-23 — Delhaize Amay retiré de la page télévente (Nicolas)
 - #124178 déjà en ARRÊT depuis le 21/12 (REGLES §27) mais encore affiché : la page lisait le pool du 17/12.
