@@ -437,3 +437,7 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 
 ## 2026-12-23 — Delhaize Amay retiré de la page télévente (Nicolas)
 - #124178 déjà en ARRÊT depuis le 21/12 (REGLES §27) mais encore affiché : la page lisait le pool du 17/12.
+
+## 2026-12-23 — AD Delhaize Jodoigne placé le lun 28/12 (Nicolas)
+- #121054 : réassort urgent, arrêt avant la boutique de Waterloo pendant la livraison des magasins Teatower. Sans heure fixe (préparation d'abord). Base → Jodoigne → Waterloo → base : 229 km, 3 h 21 de route (OSRM ×1,15).
+- Exception à « pas de dépôt boutique le lundi » : demande de Nicolas, colis préparé le matin même.

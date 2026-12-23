@@ -105,6 +105,8 @@ def day_html(d):
     end = d.get("end")
     lim = d.get("lim", "17:00")  # 15:30 dès S49 : camionnette à Marvin (boutiques, fin de journée)
     head = f'arrivée {end[1]} {d.get("ret","?")}' if end else f'retour {d.get("ret","?")} OK ≤{lim}'
+    if not d.get("ret"):  # horaire libre (préparation + livraisons) : pas d'heure de retour
+        head = "horaire libre"
     off = f'  <div class="dayoff">{d["off"]}</div>\n' if d.get("off") else ""
     if d.get("evening"):
         off += (f'  <div class="dayoff" style="background:#eef2ff;border-left:4px solid #4c6ef5;'
