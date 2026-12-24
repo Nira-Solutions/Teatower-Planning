@@ -36,6 +36,8 @@ MOTS = {"279": ("Comme un goûter chez elle,", "sans devoir débarrasser."), "73
 # saveurs d'abord, nom du produit ensuite (Nicolas 17/12)
 SAV = {"279": ("Fraise, mûre,", "cassis, framboise"), "735": ("Pêche",), "631": ("Fraise, rose", "& lavande"), "880": ("Bergamote", "& bleuet"), "832": ("",)}
 sys.path.insert(0, HERE); import textes_legaux as TL
+VER = os.environ.get("VER", "v9"); T9 = "tex9" if VER == "v9" else "tex10"   # VER=v10 : dos 4 langues (dos_v10.py)
+if VER == "v10": import dos_v10 as D10
 U = [0]
 def uid(p): U[0] += 1; return f"{p}{U[0]}"
 
@@ -257,6 +259,10 @@ def make(ref, i):
     X_back = (f'<rect width="95" height="158" fill="{base}"/><rect x="-1" y="-1" width="97" height="14.2" fill="{bb}"/>' + trace(PAG["mot"], 15.5, 3.4, 23, bi) + T(91, 6.6, 3.8, " ".join(L), PF, dark if BAND != "noir" else bi, 700, "end") + T(91, 10.4, 2.5, " ".join(S_).replace("&", "&amp;") if "&amp;" not in " ".join(S_) else " ".join(S_), PO, dark, 600, "end")
         + '<rect x="15.5" y="14.6" width="75.5" height="141.2" rx="2" fill="#FFFDF8"/><g transform="translate(17.5 16)">' + TL.dos(ref, dark, 71.5, 115.6) + '</g>' + eu
         + ns["ean13"](54, 132.5, 35, 22) + '<rect x="56.5" y="139.5" width="30" height="5.6" fill="#FFE600"/>' + T(71.5, 143.3, 2.9, "EAN à attribuer", PO, "#000", 600))
+    if VER == "v10":
+        X_front = X_front.replace("40 g ℮", '40 g <tspan font-size="4.4">℮</tspan>')
+        e = re.sub(r"^.*?<svg[^>]*>", "", open(os.path.join(HERE, "eurofeuille.svg"), encoding="utf-8").read(), flags=re.S).rsplit("</svg>", 1)[0]
+        X_back = D10.dos(ref, dark, base, bb, bi, trace(PAG["mot"], 6.2, 2.4, 21, bi), T, " ".join(L), " ".join(S_), ns["ean13"], e)
     # ---- piste B : le drapeau descend du dessus sur l'avant
     fh = 19
     flag = lambda w, h: "".join(f'<rect x="{w/3*j:.2f}" width="{w/3+.05:.2f}" height="{h}" fill="{q}"/>' for j, q in enumerate((NOIR, JAUNE, ROUGE)))
@@ -274,7 +280,7 @@ def make(ref, i):
     out["X"] = dict(front=X_front, side=X_side, top=X_top, back=X_back, base=base, dark=dark, band=bb)
     return out
 R = [make(r, i) for i, r in enumerate(("279", "735", "631", "880"))]
-css = TL.CSS + open(os.path.join(B, "fonts_local.css"), encoding="utf-8").read() + "@font-face{font-family:Poppins;font-weight:800;src:url(poppins800.woff)}"
+css = (D10.CSS if VER == "v10" else "") + TL.CSS + open(os.path.join(B, "fonts_local.css"), encoding="utf-8").read() + "@font-face{font-family:Poppins;font-weight:800;src:url(poppins800.woff)}"
 if INSPI: lab_bg = ('#FFE3EC', '#F9BFD0')
 else: lab_bg = ('#FBF7F2', '#E9DFD5')
 HEAD = '''<defs><radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#FBF7F2"/><stop offset="1" stop-color="#E9DFD5"/></radialGradient>
@@ -285,15 +291,15 @@ def page(nm, W, H, body):
 def flat(r, svg, w, x, y, k, h=135): return f'<rect x="{x+10}" y="{y+14}" width="{w*k}" height="{h*k}" fill="#3a2a22" opacity=".16" filter="url(#blur)"/><svg x="{x}" y="{y}" width="{w*k}" height="{h*k}" viewBox="0 0 {w} {h}" overflow="hidden">{r["defs"]}{svg}</svg>'
 NOTE = "95 × 92 × 158 mm · maquette de travail, pas un BAT"
 for q in ("D" if INSPI else "ABC"):
-    page("v9_x.html", 2300, 1000, "".join(f'<g transform="translate({70+i*555} 770) scale(1.28)">{r[q]["box"]}</g>' + lab(325+i*555, 915, r["name"]) for i, r in enumerate(R)) + lab(1150, 972, NOTE, 19, 400))
+    page(f"{VER}_x.html", 2300, 1000, "".join(f'<g transform="translate({70+i*555} 770) scale(1.28)">{r[q]["box"]}</g>' + lab(325+i*555, 915, r["name"]) for i, r in enumerate(R)) + lab(1150, 972, NOTE, 19, 400))
     r = R[0]
-    page(f"v9_faces_{os.environ.get('BANDEAU','clair')}.html", 2600, 1120, (flat(r, r[q]["front"], 72, 90, 60, 7.2) + flat(r, r[q]["side"], BD, 740, 60, 7.2) + flat(R[3], R[3][q]["front"], 72, 1400, 60, 3.6) + flat(R[2], R[2][q]["front"], 72, 1400, 580, 3.6)) if q != "D" else "".join(flat(R[i], R[i]["X"][k], w, x, y, z, 158) for i, k, w, x, y, z in ((0, "front", 95, 60, 60, 6.3), (0, "side", 92, 700, 60, 6.3), (1, "front", 95, 1330, 60, 3.05), (2, "front", 95, 1660, 60, 3.05), (3, "front", 95, 1990, 60, 3.05), (1, "side", 92, 1330, 575, 3.05), (2, "side", 92, 1660, 575, 3.05), (3, "side", 92, 1990, 575, 3.05))))
+    page(f"{VER}_faces_{os.environ.get('BANDEAU','clair')}.html", 2600, 1120, (flat(r, r[q]["front"], 72, 90, 60, 7.2) + flat(r, r[q]["side"], BD, 740, 60, 7.2) + flat(R[3], R[3][q]["front"], 72, 1400, 60, 3.6) + flat(R[2], R[2][q]["front"], 72, 1400, 580, 3.6)) if q != "D" else "".join(flat(R[i], R[i]["X"][k], w, x, y, z, 158) for i, k, w, x, y, z in ((0, "front", 95, 60, 60, 6.3), (0, "side", 92, 700, 60, 6.3), (1, "front", 95, 1330, 60, 3.05), (2, "front", 95, 1660, 60, 3.05), (3, "front", 95, 1990, 60, 3.05), (1, "side", 92, 1330, 575, 3.05), (2, "side", 92, 1660, 575, 3.05), (3, "side", 92, 1990, 575, 3.05))))
 if INSPI:
     # 1. textures pour le rendu 3D (20 px/mm), avec la predecoupe en filigrane sur la face
     perf = '<g fill="none" stroke="#000" stroke-opacity=".28" stroke-width=".3"><path d="M0,132 H40 M55,132 H95" stroke-dasharray="2.4 1.2"/><path d="M40,132 A7.5,7.5 0 0 1 55,132"/></g>'
     for rf, r in zip(("279", "735", "631", "880"), R):
         for nm, w, h in (("front", 95, 158), ("side", 92, 158), ("top", 95, 92), ("back", 95, 158)):
-            open(os.path.join(B, f"tex9_{rf}_{nm}.html"), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="{w*20}" height="{h*20}" viewBox="0 0 {w} {h}">{r["defs"]}{r["X"][nm]}{perf if nm == "front" else ""}</svg></body></html>')
+            open(os.path.join(B, f"{T9}_{rf}_{nm}.html"), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="{w*20}" height="{h*20}" viewBox="0 0 {w} {h}">{r["defs"]}{r["X"][nm]}{perf if nm == "front" else ""}</svg></body></html>')
     # 2. mise a plat sur le gabarit x20 (gabarit_x20.json, en mm), page PDF a l'echelle 1:1
     G = json.load(open(os.path.join(HERE if "HERE" in globals() else os.path.dirname(os.path.abspath(__file__)), "Boite_x20_semi_auto", "gabarit_x20.json")))
     X0, Y0, PW, PH = 4, 253, 526.4, 286
@@ -305,5 +311,5 @@ if INSPI:
             + '<path d="M217.6,479.2 H237.8 V510 L227.8,520 H217.6Z M467.3,479.2 H487.5 V510 L477.5,520 H467.3Z M13,370 H21.8 V480 H13Z" fill="#fff"/>')
         for nm, ln in (("plat", 1), ("plat_art", 0)):
             lines = f'<g fill="none" stroke-width=".35"><path d="{G["crease"]}" stroke="#E6002A"/><path d="{G["cut"]}" stroke="#111"/></g>' if ln else ""
-            open(os.path.join(B, f"v9{nm}_{rf}.html"), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} @page{{size:{PW}mm {PH}mm;margin:0}} html,body{{margin:0}} svg.p{{display:block;width:{PW}mm;height:{PH-.2}mm}} *{{-webkit-print-color-adjust:exact}}</style></head><body><svg class="p" xmlns="http://www.w3.org/2000/svg" viewBox="{X0} {Y0} {PW} {PH}">{r["defs"]}{art}{lines}</svg></body></html>')
+            open(os.path.join(B, f"{VER}{nm}_{rf}.html"), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} @page{{size:{PW}mm {PH}mm;margin:0}} html,body{{margin:0}} svg.p{{display:block;width:{PW}mm;height:{PH-.2}mm}} *{{-webkit-print-color-adjust:exact}}</style></head><body><svg class="p" xmlns="http://www.w3.org/2000/svg" viewBox="{X0} {Y0} {PW} {PH}">{r["defs"]}{art}{lines}</svg></body></html>')
 print("ok")
