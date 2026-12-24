@@ -48,7 +48,7 @@ def dos(r, dark, w, h):
         # en ligne : le tableau (36 mm) ne tient pas au dos de cette recette, art. 34.2
         g += '<p style="margin-bottom:24px"><b>Valeurs nutritionnelles / Voedingswaarden / Nutrition values, 100 ml d\'infusion préparée / bereide infusie / prepared:</b> ' + "; ".join(f'{a.lstrip("– ")} <span class="n">{b.replace("<", "&lt;")}</span>' for a, b in zip(NUT, d["nut"])) + '.</p>'
     q = '<b class="n">20 × 2 g = 40 g ℮</b>'; ddm = 'À consommer de préférence avant fin / Ten minste houdbaar tot einde / Best before end: <mark>MM/AAAA</mark>'; lot = 'Lot / Partij / Batch: <mark>L000000</mark>'
-    adr = '<p><b>Teatree SA</b>, rue Saint-Paul 7, 4000 Liège, Belgique / België</p><p>teatower.com</p><p>Boîte : papier-carton / Doos: papier-karton / Box: paper &amp; card</p>'
+    adr = '<p><b>Teatower SA</b>, rue Saint-Paul 7, 4000 Liège, Belgique / België</p><p>teatower.com</p><p>Boîte : papier-carton / Doos: papier-karton / Box: paper &amp; card</p>'
     bas = ""
     if d["bio"]: g += f'<div class="k"><div><p>{q}</p><p>{ddm}</p><p>{lot}</p></div><div>{adr}</div></div>'
     else:         # pas d'eurofeuille : l'adresse se loge a gauche du code-barres
