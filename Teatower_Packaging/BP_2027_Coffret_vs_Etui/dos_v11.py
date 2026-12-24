@@ -57,6 +57,8 @@ def dos(r, dark, base, bb, bi, trace_mot, T, nom, sav, eurofeuille):
     return (f'<rect width="95" height="158" fill="{base}"/><rect x="-1" y="-1" width="97" height="12.4" fill="{bb}"/>' + trace_mot + T(91, 5.6, 3.8, nom, "Playfair Display", dark, 700, "end") + T(91, 9.3, 2.5, sav, "Poppins", dark, 600, "end")
         + f'<path d="M6,12.2 H89 a2,2 0 0 1 2,2 V154.4 a2,2 0 0 1 -2,2 H6 a2,2 0 0 1 -2,-2 V94.02 A15.55,15.55 0 0 0 4,63.98 V14.2 a2,2 0 0 1 2,-2Z" fill="#FFFFFF"/>'
         + bloc(X, Y, W, HT, g, "corps") + bloc(zx, YB, zw, zy - YB - .3, ddm) + f'<rect x="{zx}" y="{zy}" width="{zw}" height="{zh}" fill="#fff" stroke="#1E1A18" stroke-width=".15"/>' + bas)
-def dessous(ean, T):
+# numeros libres dans Odoo au 24/12/2026 (suite de 5413393004350) ; a enregistrer chez GS1 et dans Odoo avant impression
+EAN = {"279": "5413393004367", "735": "5413393004374", "631": "5413393004381", "880": "5413393004398"}
+def dessous(r, ean):
     """code-barres sur le panneau du dessous (planche : x 432.5-524, y 379.5-475), environ 110 %"""
-    return ean(458, 413, 42, 28) + '<rect x="461" y="422.5" width="36" height="6" fill="#FFE600"/>' + T(479, 426.6, 3.2, "EAN à attribuer", "Poppins", "#000", 600)
+    return ean(458, 413, 42, 28, EAN[r])

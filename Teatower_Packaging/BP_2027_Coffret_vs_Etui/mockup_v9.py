@@ -277,7 +277,7 @@ def make(ref, i):
     for q, f in (("A", (A_front, A_side, A_top)), ("B", (B_front, B_side, B_top)), ("C", (C_front, A_side, A_top)), ("D", (D_front, D_side, D_top))):
         ns["etui"] = lambda *_, f=f: f
         out[q] = dict(front=f[0], side=f[1], top=f[2], box=ns["box_E"](0, 0, BD, N))
-    out["X"] = dict(under=D11.dessous(ns["ean13"], T) if VER == "v11" else "", front=X_front, side=X_side, top=X_top, back=X_back, base=base, dark=dark, band=bb)
+    out["X"] = dict(under=D11.dessous(ref, ns["ean13"]) if VER == "v11" else "", front=X_front, side=X_side, top=X_top, back=X_back, base=base, dark=dark, band=bb)
     return out
 R = [make(r, i) for i, r in enumerate(("279", "735", "631", "880"))]
 css = (D11.CSS if VER == "v11" else "") + TL.CSS + open(os.path.join(B, "fonts_local.css"), encoding="utf-8").read() + "@font-face{font-family:Poppins;font-weight:800;src:url(poppins800.woff)}"
