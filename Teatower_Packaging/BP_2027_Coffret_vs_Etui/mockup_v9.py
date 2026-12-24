@@ -36,8 +36,8 @@ MOTS = {"279": ("Comme un goûter chez elle,", "sans devoir débarrasser."), "73
 # saveurs d'abord, nom du produit ensuite (Nicolas 17/12)
 SAV = {"279": ("Fraise, mûre,", "cassis, framboise"), "735": ("Pêche",), "631": ("Fraise, rose", "& lavande"), "880": ("Bergamote", "& bleuet"), "832": ("",)}
 sys.path.insert(0, HERE); import textes_legaux as TL
-VER = os.environ.get("VER", "v9"); T9 = "tex9" if VER == "v9" else "tex10"   # VER=v10 : dos 4 langues (dos_v10.py)
-if VER == "v10": import dos_v10 as D10
+VER = os.environ.get("VER", "v9"); T9 = "tex9" if VER == "v9" else "tex11"   # VER=v11 : dos 5 langues (dos_v11.py)
+if VER == "v11": import dos_v11 as D11
 U = [0]
 def uid(p): U[0] += 1; return f"{p}{U[0]}"
 
@@ -259,10 +259,10 @@ def make(ref, i):
     X_back = (f'<rect width="95" height="158" fill="{base}"/><rect x="-1" y="-1" width="97" height="14.2" fill="{bb}"/>' + trace(PAG["mot"], 15.5, 3.4, 23, bi) + T(91, 6.6, 3.8, " ".join(L), PF, dark if BAND != "noir" else bi, 700, "end") + T(91, 10.4, 2.5, " ".join(S_).replace("&", "&amp;") if "&amp;" not in " ".join(S_) else " ".join(S_), PO, dark, 600, "end")
         + '<rect x="15.5" y="14.6" width="75.5" height="141.2" rx="2" fill="#FFFDF8"/><g transform="translate(17.5 16)">' + TL.dos(ref, dark, 71.5, 115.6) + '</g>' + eu
         + ns["ean13"](54, 132.5, 35, 22) + '<rect x="56.5" y="139.5" width="30" height="5.6" fill="#FFE600"/>' + T(71.5, 143.3, 2.9, "EAN à attribuer", PO, "#000", 600))
-    if VER == "v10":
+    if VER == "v11":
         X_front = X_front.replace("40 g ℮", '40 g <tspan font-size="4.4">℮</tspan>')
         e = re.sub(r"^.*?<svg[^>]*>", "", open(os.path.join(HERE, "eurofeuille.svg"), encoding="utf-8").read(), flags=re.S).rsplit("</svg>", 1)[0]
-        X_back = D10.dos(ref, dark, base, bb, bi, trace(PAG["mot"], 6.2, 2.4, 21, bi), T, " ".join(L), " ".join(S_), ns["ean13"], e)
+        X_back = D11.dos(ref, dark, base, bb, bi, trace(PAG["mot"], 6.2, 2.4, 21, bi), T, " ".join(L), " ".join(S_), e)
     # ---- piste B : le drapeau descend du dessus sur l'avant
     fh = 19
     flag = lambda w, h: "".join(f'<rect x="{w/3*j:.2f}" width="{w/3+.05:.2f}" height="{h}" fill="{q}"/>' for j, q in enumerate((NOIR, JAUNE, ROUGE)))
@@ -277,10 +277,10 @@ def make(ref, i):
     for q, f in (("A", (A_front, A_side, A_top)), ("B", (B_front, B_side, B_top)), ("C", (C_front, A_side, A_top)), ("D", (D_front, D_side, D_top))):
         ns["etui"] = lambda *_, f=f: f
         out[q] = dict(front=f[0], side=f[1], top=f[2], box=ns["box_E"](0, 0, BD, N))
-    out["X"] = dict(front=X_front, side=X_side, top=X_top, back=X_back, base=base, dark=dark, band=bb)
+    out["X"] = dict(under=D11.dessous(ns["ean13"], T) if VER == "v11" else "", front=X_front, side=X_side, top=X_top, back=X_back, base=base, dark=dark, band=bb)
     return out
 R = [make(r, i) for i, r in enumerate(("279", "735", "631", "880"))]
-css = (D10.CSS if VER == "v10" else "") + TL.CSS + open(os.path.join(B, "fonts_local.css"), encoding="utf-8").read() + "@font-face{font-family:Poppins;font-weight:800;src:url(poppins800.woff)}"
+css = (D11.CSS if VER == "v11" else "") + TL.CSS + open(os.path.join(B, "fonts_local.css"), encoding="utf-8").read() + "@font-face{font-family:Poppins;font-weight:800;src:url(poppins800.woff)}"
 if INSPI: lab_bg = ('#FFE3EC', '#F9BFD0')
 else: lab_bg = ('#FBF7F2', '#E9DFD5')
 HEAD = '''<defs><radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#FBF7F2"/><stop offset="1" stop-color="#E9DFD5"/></radialGradient>
@@ -308,7 +308,7 @@ if INSPI:
         art = (f'<rect x="{X0}" y="{Y0}" width="{PW}" height="{PH}" fill="{x["base"]}"/><rect x="432.5" y="379.5" width="97.9" height="95.6" fill="{x["dark"]}"/>'
             + f'<rect x="275" y="{Y0}" width="37.5" height="{PH}" fill="{x["band"]}"/><rect x="183" y="{Y0}" width="92.2" height="{PH}" fill="{x["band"]}"/><rect x="145.5" y="474.6" width="37.6" height="65" fill="{x["band"]}"/>'
             + pl("0 -1 1 0 275 475.1", 95.6, 158, x["front"]) + pl("0 -1 1 0 275 379.5", 92, 158, x["side"]) + pl("0 -1 1 0 183 474.6", 95, 92, x["top"]) + pl("0 1 -1 0 183 380.1", 95, 158, x["back"])
-            + '<path d="M217.6,479.2 H237.8 V510 L227.8,520 H217.6Z M467.3,479.2 H487.5 V510 L477.5,520 H467.3Z M13,370 H21.8 V480 H13Z" fill="#fff"/>')
+            + '<path d="M217.6,479.2 H237.8 V510 L227.8,520 H217.6Z M467.3,479.2 H487.5 V510 L477.5,520 H467.3Z M13,370 H21.8 V480 H13Z" fill="#fff"/>' + x["under"])
         for nm, ln in (("plat", 1), ("plat_art", 0)):
             lines = f'<g fill="none" stroke-width=".35"><path d="{G["crease"]}" stroke="#E6002A"/><path d="{G["cut"]}" stroke="#111"/></g>' if ln else ""
             open(os.path.join(B, f"{VER}{nm}_{rf}.html"), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} @page{{size:{PW}mm {PH}mm;margin:0}} html,body{{margin:0}} svg.p{{display:block;width:{PW}mm;height:{PH-.2}mm}} *{{-webkit-print-color-adjust:exact}}</style></head><body><svg class="p" xmlns="http://www.w3.org/2000/svg" viewBox="{X0} {Y0} {PW} {PH}">{r["defs"]}{art}{lines}</svg></body></html>')

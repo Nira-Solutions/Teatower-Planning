@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""V10 : 4 PDF 1:1 pour Boxmaker (calques et tons directs Cut / Crease / No Varnish, comme leur modele 1782024) + PNG a plat + PNG des dos.
-Lancer apres : VER=v10 STYLE=inspi mockup_v9.py ... (voir build_v10.sh)"""
+"""V11 : 4 PDF 1:1 pour Boxmaker (calques et tons directs Cut / Crease / No Varnish, comme leur modele 1782024) + PNG a plat + PNG des dos.
+Lancer apres : VER=v11 STYLE=inspi mockup_v9.py ... (voir build_v11.sh)"""
 import os, re, json, subprocess, sys, tempfile, pymupdf
 from PIL import Image
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import dos_v10 as D
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import dos_v11 as D
 H = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(H, "build"); O = os.path.join(H, "Boite_x20_semi_auto"); CH = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 N = {"279": "Panier_de_grand-maman", "735": "Peche_de_vigne_BIO", "631": "The_des_amoureux", "880": "Blue_Earl_Grey_BIO"}
 G = json.load(open(os.path.join(O, "gabarit_x20.json"))); K = 72/25.4; X0, Y0, PH = 4, 253, 286
@@ -17,7 +17,7 @@ zx, zy, zw, zh = D.ZONE; box = (183-zy-zh, 380.1+zx, zh, zw)        # zone DDM, 
 NV = [box, (217.6, 479.2, 20.2, 40.8), (467.3, 479.2, 20.2, 40.8), (13, 370, 8.8, 110)]
 def faire(rn):
     r, n = rn
-    tmp = os.path.join(B, f"v10art_{r}.pdf"); ch("--no-pdf-header-footer", f"--print-to-pdf={tmp}", url(f"v10plat_art_{r}.html"))
+    tmp = os.path.join(B, f"v11art_{r}.pdf"); ch("--no-pdf-header-footer", f"--print-to-pdf={tmp}", url(f"v11plat_art_{r}.html"))
     d = pymupdf.open(tmp); assert len(d) == 1, len(d); p = d[0]; p.wrap_contents(); h = p.rect.height
     res = d.xref_get_key(p.xref, "Resources"); rx, pre = (int(res[1].split()[0]), "") if res[0] == "xref" else (p.xref, "Resources/")
     s = ""
@@ -35,15 +35,15 @@ def faire(rn):
     gs = d.get_new_xref(); d.update_object(gs, "<</Type/ExtGState/OP true/op true/OPM 1>>"); d.xref_set_key(rx, pre + "ExtGState/GSop", f"{gs} 0 R")
     c = d.get_new_xref(); d.update_object(c, "<<>>"); d.update_stream(c, s.encode()); old = d.xref_get_key(p.xref, "Contents")[1]
     d.xref_set_key(p.xref, "Contents", f"[{old.strip('[]')} {c} 0 R]")
-    out = os.path.join(O, f"V10_Boite_x20_{r}_{n}_a_plat_4_langues.pdf"); d.save(out, garbage=3, deflate=True); d.close()
-    q = pymupdf.open(out); pg = q[0]; pm = pg.get_pixmap(dpi=300); png = os.path.join(H, f"V10_a_plat_{r}_{n}.png"); pm.save(png)
+    out = os.path.join(O, f"V11_Boite_x20_{r}_{n}_a_plat_5_langues.pdf"); d.save(out, garbage=3, deflate=True); d.close()
+    q = pymupdf.open(out); pg = q[0]; pm = pg.get_pixmap(dpi=300); png = os.path.join(H, f"V11_a_plat_{r}_{n}.png"); pm.save(png)
     log = [(r, [round(v/K, 1) for v in pg.rect[2:]], len(q), [o["name"] for o in q.get_ocgs().values()], pm.width, pm.height)]
-    ch("--window-size=1900,3280", f"--screenshot={os.path.join(B, f'tex10_{r}_back.png')}", url(f"tex10_{r}_back.html"))
+    ch("--window-size=1900,3280", f"--screenshot={os.path.join(B, f'tex11_{r}_back.png')}", url(f"tex11_{r}_back.html"))
     # controle : aucun bloc de texte ne deborde
-    t = open(os.path.join(B, f"tex10_{r}_back.html"), encoding="utf-8").read().replace("</body>", "<script>document.fonts.ready.then(()=>{document.title=[...document.querySelectorAll('.l4')].map(e=>(e.offsetHeight/20).toFixed(1)+'<='+(e.dataset.h/20)+(e.offsetHeight>e.dataset.h?' DEBORDE':'')).join(' | ')})</script></body>").replace("<head>", "<head><title>x</title>")
+    t = open(os.path.join(B, f"tex11_{r}_back.html"), encoding="utf-8").read().replace("</body>", "<script>document.fonts.ready.then(()=>{document.title=[...document.querySelectorAll('.l4')].map(e=>(e.offsetHeight/20).toFixed(1)+'<='+(e.dataset.h/20)+(e.offsetHeight>e.dataset.h?' DEBORDE':'')).join(' | ')})</script></body>").replace("<head>", "<head><title>x</title>")
     open(os.path.join(B, f"_ctl_{r}.html"), "w", encoding="utf-8").write(t); log.append("  " + re.search(r"<title>(.*?)</title>", ch("--dump-dom", url(f"_ctl_{r}.html")))[1].replace("&lt;", "<")); return log
 from concurrent.futures import ThreadPoolExecutor
 for a in ThreadPoolExecutor(4).map(faire, N.items()): print(*a, sep="\n")
 o = Image.new("RGB", (4*1900+5*60, 3160+120), "#F0ECE8")
-for j, r in enumerate(N): o.paste(Image.open(os.path.join(B, f"tex10_{r}_back.png")).convert("RGB").crop((0, 0, 1900, 3160)), (60+j*1960, 60))
-o.save(os.path.join(H, "V10_Dos_4_langues.png"), optimize=True)
+for j, r in enumerate(N): o.paste(Image.open(os.path.join(B, f"tex11_{r}_back.png")).convert("RGB").crop((0, 0, 1900, 3160)), (60+j*1960, 60))
+o.save(os.path.join(H, "V11_Dos_5_langues.png"), optimize=True)
