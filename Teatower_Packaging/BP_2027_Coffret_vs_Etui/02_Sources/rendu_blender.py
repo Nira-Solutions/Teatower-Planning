@@ -165,7 +165,7 @@ elif MODE == "display":
     display8(-31, 0, 22); display8(33, 10, -24)
     lampe((-190, -330, 330), (0, 0, 80), 170, 900000, "#FFFAF5"); lampe((260, -300, 180), (0, 0, 80), 200, 330000); lampe((0, 60, 420), (0, 60, 0), 200, 230000)
     camera((0, -430, 150), (1, 0, 83), 81, 425, 11); RAT = 1.2
-elif MODE == "concurrence":
+elif MODE in ("concurrence", "biais"):
     # V9 : rayon the de GMS, 3 tablettes ; Teatower = 8 faces (2 par recette) a hauteur des yeux, entre de vrais concurrents (concurrents.py)
     import json
     CC = json.load(open(os.path.join(B, "conc.json")))
@@ -194,6 +194,7 @@ elif MODE == "concurrence":
                 x += w
     lampe((-35, -110, 120), (0, 0, 33), 90, 150000, "#FFF9F2"); lampe((70, -110, 60), (0, 0, 30), 90, 52000)
     camera((-10, -225, 46), (0, 0, 32.5), 52, 215, 14); RAT = .58
+    if MODE == "biais": camera((62, -112, 47), (-3, -14, 32.5), 42, 116, 9); RAT = .66      # vue d'un client dans l'allee
 else:
     W.node_tree.nodes["Background"].inputs[0].default_value = lin("#FFFFFF"); W.node_tree.nodes["Background"].inputs[1].default_value = .35
     # rayon : 2 tablettes blanches, 3 faces par recette
