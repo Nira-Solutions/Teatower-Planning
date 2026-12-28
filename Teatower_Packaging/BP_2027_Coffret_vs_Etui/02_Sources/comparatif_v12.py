@@ -2,7 +2,7 @@
 """Comparatif V11 / V12 A / V12 B dans le rayon : vue nette et vue floutee (lecture a 2-3 m). Usage interne (marques concurrentes) : ne pas committer les images."""
 import os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-H = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(H, "build"); OUT = os.path.join(H, "..", "00_V12_A_VALIDER")
+H = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(H, "build"); OUT = os.path.join(H, "..", "01_Anciennes_versions/V12")
 F = ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", 34); W = 1500; os.makedirs(OUT, exist_ok=True)
 src = (("V11 / V9 (actuelle)", os.path.join(H, "..", "01_Anciennes_versions", "V9", "V9_Rayon_avec_concurrents.png")), ("V12 A : une couleur par recette", f"{B}/v12a_rendu_concurrence.png"), ("V12 B : fond blanc unique", f"{B}/v12b_rendu_concurrence.png"))
 for flou in (0, 1):

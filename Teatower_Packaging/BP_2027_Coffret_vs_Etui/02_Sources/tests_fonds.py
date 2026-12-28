@@ -3,7 +3,7 @@
 import os
 from PIL import Image, ImageDraw, ImageFont
 from faces_v12 import FONDS
-O = "../00_V12_A_VALIDER/Tests_couleur_de_fond/"; os.makedirs(O, exist_ok=True); F = ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", 30); L = "acdefghij"; R = ("279", "735", "631", "880")
+O = "../01_Anciennes_versions/V12/Tests_couleur_de_fond/"; os.makedirs(O, exist_ok=True); F = ImageFont.truetype(r"C:\Windows\Fonts\arialbd.ttf", 30); L = "acdefghij"; R = ("279", "735", "631", "880")
 nom = lambda p: "Une couleur par recette (version retenue)" if p == "a" else FONDS[p][0]
 w, h = 210, 349; o = Image.new("RGB", (3*(4*w+40)+20, 3*(h+70)), "#D9D6D2"); d = ImageDraw.Draw(o)
 for k, p in enumerate(L):

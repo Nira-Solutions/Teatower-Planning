@@ -12,6 +12,9 @@ R = ("279", "735", "631", "880"); PS = sys.argv[1:] or ["a", "b"]
 for p in PS:
     subprocess.run([r"C:\Program Files\LibreOffice\program\python.exe", "-X", "utf8", os.path.join(H, "mockup_v9.py"), B, os.path.join(D, "brand", "Teatower_logo_compact.svg"), os.path.join(H, "..", "..", "Coffrets_10_sachets_Top8_GMS", "sources")], check=True, env={**os.environ, "VER": "v12", "PISTE": p, "STYLE": "inspi", "BANDEAU": "clair"})
     for r in R: shutil.copy(os.path.join(B, f"tex11_{r}_bottom.png"), os.path.join(B, f"tex12{p}_{r}_bottom.png"))
+    for r, c in (("631", "#0F6B35"), ("735", "#A81405")) if p == "k" else ():      # V13 : dessous aux nouvelles couleurs, code-barres intact
+        n = os.path.join(B, f"tex12k_{r}_bottom.png"); i = Image.open(n).convert("RGB"); w, h = i.size; x0, y0, x1, y1 = Image.eval(i.convert("L"), lambda v: 255 if v > 235 else 0).getbbox()
+        o = Image.new("RGB", (w, h), c); o.paste(i.crop((x0 + 3, y0 + 3, x1 - 3, y1 - 3)), (x0 + 3, y0 + 3)); o.save(n)
 list(ThreadPoolExecutor(5).map(cap, [(p, r, k, w, h) for p in PS for r in R for k, w, h in (("front", 1900, 3160), ("side", 1840, 3160), ("left", 1840, 3160), ("back", 1900, 3160), ("top", 1900, 1840))]))
 o = Image.new("RGB", (4 * 480 + 2 * 470, len(PS) * 800), "#888")
 for i, p in enumerate(PS):
