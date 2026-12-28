@@ -3,7 +3,7 @@
 ou seuls passent des traits horizontaux : encoche, languette, fond automatique, predecoupe et rabats restent identiques."""
 import json, os, pymupdf
 H = os.path.dirname(os.path.abspath(__file__)); mm = 25.4/72; Z = [(50, 69.5), (145, 164.5), (340, 359.5), (435, 454.5)]
-p = pymupdf.open(os.path.join(H, "..", "..", "188887_1782024_FRUITS_Vlakkartonnen_gestanste_doos_Lowres_V5.pdf"))[0]
+p = pymupdf.open(os.path.join(H, "..", "..", "..", "188887_1782024_FRUITS_Vlakkartonnen_gestanste_doos_Lowres_V5.pdf"))[0]
 fx = lambda x: x - sum(min(max(x - a, 0), b - a) for a, b in Z); P = lambda q: f"{fx(q.x*mm):.3f},{q.y*mm:.3f}"; out = {"cut": "", "crease": ""}
 for d in p.get_drawings():
     if d["type"] == "s" and d.get("layer") in ("Cut", "Crease"):

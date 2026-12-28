@@ -1,4 +1,4 @@
-P="/c/Program Files/LibreOffice/program/python.exe"; CH="/c/Program Files/Google/Chrome/Application/chrome.exe"; D="C:/Users/FlowUP/OneDrive/Teatower"; H="$D/Teatower_Packaging/BP_2027_Coffret_vs_Etui"
+P="/c/Program Files/LibreOffice/program/python.exe"; CH="/c/Program Files/Google/Chrome/Application/chrome.exe"; D="C:/Users/FlowUP/OneDrive/Teatower"; H="$D/Teatower_Packaging/BP_2027_Coffret_vs_Etui/02_Sources"
 "$P" -X utf8 "$H/mockup_v3_pastel.py" "$H/build" "$D/brand/Teatower_logo_compact.svg" "$D/Teatower_Packaging/Coffrets_10_sachets_Top8_GMS/sources" | tail -1 || exit 1
 V=v3; [ "$STYLE" = doux ] && V=v4
 L="A_boites B_boites C_boites A_zoom B_zoom C_zoom"; [ "$STYLE" = inspi ] && V=v5 && L="D_boites D_zoom"

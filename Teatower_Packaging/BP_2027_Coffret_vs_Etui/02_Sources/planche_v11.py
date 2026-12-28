@@ -35,8 +35,8 @@ def faire(rn):
     gs = d.get_new_xref(); d.update_object(gs, "<</Type/ExtGState/OP true/op true/OPM 1>>"); d.xref_set_key(rx, pre + "ExtGState/GSop", f"{gs} 0 R")
     c = d.get_new_xref(); d.update_object(c, "<<>>"); d.update_stream(c, s.encode()); old = d.xref_get_key(p.xref, "Contents")[1]
     d.xref_set_key(p.xref, "Contents", f"[{old.strip('[]')} {c} 0 R]")
-    out = os.path.join(O, f"V11_Boite_x20_{r}_{n}_a_plat_5_langues.pdf"); d.save(out, garbage=3, deflate=True); d.close()
-    q = pymupdf.open(out); pg = q[0]; pm = pg.get_pixmap(dpi=300); png = os.path.join(H, f"V11_a_plat_{r}_{n}.png"); pm.save(png)
+    out = os.path.join(H, "..", "00_EN_VIGUEUR_V11", "3_PDF_imprimeur", f"V11_Boite_x20_{r}_{n}_a_plat_5_langues.pdf"); d.save(out, garbage=3, deflate=True); d.close()
+    q = pymupdf.open(out); pg = q[0]; pm = pg.get_pixmap(dpi=300); png = os.path.join(H, "..", "00_EN_VIGUEUR_V11", "2_A_plat_et_dos", f"V11_a_plat_{r}_{n}.png"); pm.save(png)
     log = [(r, [round(v/K, 1) for v in pg.rect[2:]], len(q), [o["name"] for o in q.get_ocgs().values()], pm.width, pm.height)]
     ch("--window-size=1900,3280", f"--screenshot={os.path.join(B, f'tex11_{r}_back.png')}", url(f"tex11_{r}_back.html"))
     # controle : aucun bloc de texte ne deborde
@@ -46,4 +46,4 @@ from concurrent.futures import ThreadPoolExecutor
 for a in ThreadPoolExecutor(4).map(faire, N.items()): print(*a, sep="\n")
 o = Image.new("RGB", (4*1900+5*60, 3160+120), "#F0ECE8")
 for j, r in enumerate(N): o.paste(Image.open(os.path.join(B, f"tex11_{r}_back.png")).convert("RGB").crop((0, 0, 1900, 3160)), (60+j*1960, 60))
-o.save(os.path.join(H, "V11_Dos_5_langues.png"), optimize=True)
+o.save(os.path.join(H, "..", "00_EN_VIGUEUR_V11", "2_A_plat_et_dos", "V11_Dos_5_langues.png"), optimize=True)

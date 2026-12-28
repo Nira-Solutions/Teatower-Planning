@@ -2,7 +2,7 @@
 """Habillage du display x8 Teatower (plan Prodigital 1-8 Eco display, visuel reel 'Teatower 1-4 Eco display.jpg'). Ecrit build/tex_d_*.html. 1 unite = 1 mm."""
 import os, re
 H = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(H, "build"); C1, C2 = "#E0523F", "#F0A48F"
-s = open(os.path.join(H, "..", "..", "brand", "Teatower_logo_compact.svg"), encoding="utf-8").read()
+s = open(os.path.join(H, "..", "..", "..", "brand", "Teatower_logo_compact.svg"), encoding="utf-8").read()
 vb = re.search(r'viewBox="([^"]+)"', s).group(1); inner = re.search(r"<svg[^>]*>(.*)</svg>", s, re.S).group(1)
 def logo(x, y, w):
     r = w * .1; return (f'<path d="M{x},{y} H{x+w-r} Q{x+w},{y} {x+w},{y+r} V{y+w} H{x+r} Q{x},{y+w} {x},{y+w-r}Z" fill="#fff" stroke="{C2}" stroke-width="{w*.035}"/>'

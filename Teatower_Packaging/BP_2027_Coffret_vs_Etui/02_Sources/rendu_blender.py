@@ -27,14 +27,16 @@ def add(me, loc=(0, 0, 0), rz=0, mats=(), smooth=False, bevel=0, seg=3):
 TEX = os.environ.get("TEX", "tex")   # tex = V8 (BP), tex9 = V9
 BASE = {"279": "#FF9FC6", "735": "#FFC55C", "631": "#A8E29B", "880": "#9DD0F7"}
 MB = {}
-def boite(ref, x, y, z, rz):
+V11 = TEX == "tex11"   # V11 : 6 faces distinctes (dos 5 langues, dessous code-barres, cote gauche uni)
+def boite(ref, x, y, z, rz, rx=0):
     W, D, H = 9.5, 9.2, 15.8; me = bpy.data.meshes.new("boite"); bm = bmesh.new(); uv = bm.loops.layers.uv.new()
-    if ref not in MB: MB[ref] = [mat(f"{ref}{k}", img=f"{TEX}_{ref}_{k}.png", rough=.42, coat=.12, bump=.05) for k in ("front", "side", "top")] + [mat(f"{ref}u", BASE[ref], rough=.45)]
+    if ref not in MB: MB[ref] = [mat(f"{ref}{k}", img=f"{TEX}_{ref}_{k}.png", rough=.42, coat=.12, bump=.05) for k in (("front", "side", "top", "back", "left", "bottom") if V11 else ("front", "side", "top"))] + [mat(f"{ref}u", BASE[ref], rough=.45)]
     v = [bm.verts.new((sx*W/2, sy*D/2, h)) for h in (0, H) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    for idx, mi, uvs in (((0, 1, 5, 4), 0, 1), ((1, 2, 6, 5), 1, 1), ((4, 5, 6, 7), 2, 1), ((2, 3, 7, 6), 3, 1), ((3, 0, 4, 7), 1, 1), ((3, 2, 1, 0), 3, 1)):
+    for idx, mi, uvs in (((0, 1, 5, 4), 0, 1), ((1, 2, 6, 5), 1, 1), ((4, 5, 6, 7), 2, 1), ((2, 3, 7, 6), 3, 1), ((3, 0, 4, 7), 4 if V11 else 1, 1), ((3, 2, 1, 0), 5 if V11 else 3, 1)):
         f = bm.faces.new([v[i] for i in idx]); f.material_index = mi
         for l, u in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): l[uv].uv = u
     bm.to_mesh(me); o = add(me, (x, y, z), rz, MB[ref], bevel=.07)
+    if rx: o.rotation_euler = (math.radians(rx), 0, math.radians(rz)); return o
     # rabat du couvercle : fente fine sur les cotes, 0,4 mm sous l'arete du dessus
     me2 = bpy.data.meshes.new("fente"); bm = bmesh.new()
     for s in (-1, 1):
@@ -112,7 +114,24 @@ def display8(cx, cy, rz):
             for p in range(4): q = M @ Vector(((i-.5)*11.6+.1*math.sin(n*5+i*3+p), -14.3+p*9.35+.1*math.cos(n+i*7), z)); boite(ref, *q, rz+1.2*math.sin(n*4+i*2.3+p))
     b(27, .4, 23.5, 0, -19.3, 0, cor, .03); quad([(-13.5, -19.52, 0), (13.5, -19.52, 0), (13.5, -19.52, 23.5), (-13.5, -19.52, 23.5)], "tex_d_foot.png", M)
 W = bpy.data.worlds.new("w"); S.world = W; W.use_nodes = True
-if MODE == "scene":
+def cyclo(col):
+    W.node_tree.nodes["Background"].inputs[0].default_value = lin("#FFFFFF"); W.node_tree.nodes["Background"].inputs[1].default_value = .7
+    me = bpy.data.meshes.new("fond"); bm = bmesh.new(); pr = [(-90, 0), (30, 0)] + [(30+14*math.sin(t*math.pi/40), 14-14*math.cos(t*math.pi/40)) for t in range(1, 21)] + [(44, 120)]
+    a = [bm.verts.new((-140, y, z)) for y, z in pr]; b = [bm.verts.new((140, y, z)) for y, z in pr]
+    for i in range(len(pr)-1): bm.faces.new((a[i], b[i], b[i+1], a[i+1]))
+    bm.to_mesh(me); add(me, mats=[mat("fond", col, rough=.85)], smooth=True)
+    lampe((-50, -45, 62), (0, 0, 8), 34, 36000); lampe((55, -45, 35), (0, 0, 8), 45, 12000, "#F2F4FF"); lampe((0, 10, 70), (0, 0, 5), 40, 10000)
+if MODE == "dos":
+    # V11 : les 4 dos en 5 langues, presque de face pour rester lisibles
+    cyclo("#F8C6D2")
+    for i, r in enumerate(("279", "735", "631", "880")): boite(r, -18.6+i*12.4, 0, 0, 180)
+    camera((0, -118, 11), (0, 0, 7.7), 74, 113, 16); RAT = .42
+elif MODE.startswith("faces_"):
+    # V11 : une recette sous toutes ses faces : face + cote, dos, couchee (dessous avec code-barres + face), dessus vu de haut
+    r = MODE[6:]; cyclo({"279": "#FBD5E3", "735": "#FCE3BF", "631": "#D9F0D2", "880": "#D3E6F8"}[r])
+    boite(r, -20.5, 0, 0, -34); boite(r, -3.6, 1, 0, 180); boite(r, 12.6, -5, 4.6, 0, -90); boite(r, 28, 0, 0, 34)
+    camera((3.6, -108, 44), (3.6, 0, 7.0), 62, 114, 16); RAT = .44
+elif MODE == "scene":
     W.node_tree.nodes["Background"].inputs[0].default_value = lin("#FFFFFF"); W.node_tree.nodes["Background"].inputs[1].default_value = .6
     # fond continu (cyclo)
     me = bpy.data.meshes.new("fond"); bm = bmesh.new(); pr = [(-90, 0), (22, 0)] + [(22+14*math.sin(t*math.pi/40), 14-14*math.cos(t*math.pi/40)) for t in range(1, 21)] + [(36, 120)]

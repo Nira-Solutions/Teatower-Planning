@@ -10,7 +10,7 @@ for r, n in N.items():
     x = 80
     for k in ("front", "side", "back"): i = I(r, k); p.paste(i, (x, 280)); x += i.width + 70
     pages.append(p)
-pages[0].save(f"{H}/V9_Relecture_4_boites.pdf", save_all=True, append_images=pages[1:], resolution=360, quality=92)
+pages[0].save(f"{H}/../01_Anciennes_versions/V9/V9_Relecture_4_boites.pdf", save_all=True, append_images=pages[1:], resolution=360, quality=92)
 o = Image.new("RGB", (4*1330 + 5*60, 2212 + 120), "#F7F3EF")
 for j, r in enumerate(N): o.paste(I(r, "back").resize((1330, 2212), Image.LANCZOS), (60 + j*1390, 60))
-o.save(f"{H}/V9_Dos_4_boites.png", optimize=True)
+o.save(f"{H}/../01_Anciennes_versions/V9/V9_Dos_4_boites.png", optimize=True)
