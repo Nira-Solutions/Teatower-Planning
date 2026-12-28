@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""V12 (retour Alex Gillis, 28/12/2026) : tour + nom cote a cote, nom du the dans un bandeau « toit de pagode » (signature commune), grands ingredients, texte reduit,
+"""V12 (retour Alex Gillis, 28/12/2026) : tour + nom cote a cote, nom du the dans un bandeau droit, signature = la tour du logo qui sort de la tasse comme un phare (rayons), grands ingredients, texte reduit,
 5 raisons FR/NL a droite et EN a gauche. PISTE=a : une couleur de fond par recette ; PISTE=b : fond blanc unique, la couleur vient des ingredients. Appele par mockup_v9.py (VER=v12)."""
+import math
 NOM = {"279": ("Le panier de", "grand-maman"), "735": ("Pêche", "de vigne"), "631": ("Le thé", "des amoureux"), "880": ("Blue", "Earl Grey")}
 DESC = {"279": ("Infusion de fruits", "fraise, mûre, cassis, framboise", "Vruchteninfusie: aardbei, braam, zwarte bes, framboos"),
         "735": ("Rooibos vert bio", "aromatisé, sans théine", "Groene rooibos bio, perziksmaak, zonder theïne"),
@@ -32,12 +33,13 @@ def faces(e, piste):
     def logo(cx, y, h, col=INK):      # tour et nom cote a cote, traces officiels non modifies
         tw, nh = h * .495, h * .66; nw = nh * 1574.3 / 339.4; x = cx - (tw + h*.2 + nw) / 2
         return tr(PAG, x, y, h, col) + tr(PAG["mot"], x + tw + h*.2, y + h*.25, nh, col)
-    def toit(w, y0, y1, dy=0):        # toit de pagode : faite au centre, pans creux, pointes relevees aux aretes de la boite
-        c = w / 2; return (f'M-1,{y0+7+dy} C{w*.03:.2f},{y0+12+dy} {w*.12:.2f},{y0+12.6+dy} {w*.23:.2f},{y0+9.6+dy} C{w*.36:.2f},{y0+6+dy} {w*.45:.2f},{y0+3+dy} {c},{y0+dy} '
-                           f'C{w*.55:.2f},{y0+3+dy} {w*.64:.2f},{y0+6+dy} {w*.77:.2f},{y0+9.6+dy} C{w*.88:.2f},{y0+12.6+dy} {w*.97:.2f},{y0+12+dy} {w+1},{y0+7+dy}'), y1
-    def tete(w):
-        d, y1 = toit(w, 24.5, 59); d2, _ = toit(w, 24.5, 59, 2.1)
-        return f'<rect width="{w}" height="158" fill="{base}"/><path d="{d} V-1 H-1Z" fill="{W0}"/><path d="{d} V{y1} H-1Z" fill="{dark}"/><path d="{d2}" fill="none" stroke="{W0}" stroke-width=".7" opacity=".9"/>'
+    def tete(w):                      # bandeau blanc marque + bandeau droit pour le nom
+        return f'<rect width="{w}" height="158" fill="{base}"/>', f'<rect x="-1" y="-1" width="{w+2}" height="26.5" fill="{W0}"/><rect x="-1" y="25" width="{w+2}" height="28.5" fill="{dark}"/>'
+    def phare(cx, cy, R, n=18):       # rayons de lumiere autour de la tour, fondus vers le bas
+        k = f"ph{ref}{int(cx)}{int(cy)}"; g = "".join(f'<path d="M{cx},{cy} L{cx+R*math.cos(a):.2f},{cy+R*math.sin(a):.2f} L{cx+R*math.cos(a+math.pi/n):.2f},{cy+R*math.sin(a+math.pi/n):.2f}Z" fill="url(#{k})"/>' for a in (2*math.pi*q/n + math.pi/n/2 for q in range(n)))
+        c, o = (past, 1) if B else (W0, .62)
+        return f'<radialGradient id="{k}" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{cy}" r="{R}"><stop offset="0" stop-color="{c}" stop-opacity="{o}"/><stop offset=".55" stop-color="{c}" stop-opacity="{o*.8}"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></radialGradient>{g}'
+    def tour(cx, y, h): return tr(PAG, cx - h*.2475, y, h, dark)
     n1, n2 = NOM[ref]; a, b, nl = DESC[ref]; amp = lambda t: t.replace("&", "&amp;")
     def ing(n, x, y, s):
         if "êche" in n: return peche(x, y, s, n != "Pêche")
@@ -48,8 +50,9 @@ def faces(e, piste):
     defs = '<defs><filter id="colle" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius=".75" result="m"/><feFlood flood-color="#FFFDF8"/><feComposite in2="m" operator="in" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
     foot = (f'<rect x="-1" y="132" width="97" height="28" fill="{dark}"/>' + T(4.5, 149.6, 17.5, "×20", PO, W0, 800, "start", ls=-.5) + T(5.4, 154.8, 3.5, '20 × 2 g = 40 g <tspan font-size="4.4">℮</tspan>', PO, W0, 600, "start")
         + e["picto"](45, 139, 10.5, 9.6, W0, dark) + T(53, 143, 3.7, "Infusettes", PO, W0, 800, "start") + T(53, 147.2, 3.7, "pyramides", PO, W0, 800, "start") + T(53, 151.4, 3, "sous enveloppe", PO, W0, 600, "start") + e["seal"](85, 145, 7.6))
-    front = (defs + tete(95) + logo(47.5, 3.6, 18.5) + T(47.5, 45.8, 10.4, n1, PO, W0, 800, ls=-.2) + T(47.5, 55.2, 10.4, n2, PO, W0, 800, ls=-.2)
-        + f'<circle cx="47.5" cy="86" r="25.5" fill="{past if B else W0}" opacity="{1 if B else .55}"/>' + e["steam"](46, 81, 17, dark if B else "#FFFFFF", gap=9, sw=2.4) + grp(POS[ref][0]) + e["cup_glass"](46, 82, 40, 25.5) + grp(POS[ref][1])
+    fond, bande = tete(95)
+    front = (defs + fond + phare(47.5, 72, 62) + bande + logo(47.5, 3.2, 18.8) + T(47.5, 37.4, 10.4, n1, PO, W0, 800, ls=-.2) + T(47.5, 47.6, 10.4, n2, PO, W0, 800, ls=-.2)
+        + grp(POS[ref][0]) + tour(47.5, 55, 38.5) + e["cup_glass"](47.5, 87.4, 38, 20.3) + grp(POS[ref][1])
         + T(47.5, 116.4, 5.8, a, PO, dark, 800) + T(47.5, 121.2, 4.5, amp(b), PO, dark, 600) + T(47.5, 124.2, 2.5, amp(nl), PO, dark, 600) + foot)
     v = VRAI.get(ref, VR)
     L5 = [v[:3], ("L'infusette pyramide", "Les saveurs ont la place de se libérer", "Piramidebuiltje, meer ruimte voor smaak"), ("Fraîcheur préservée", "Chaque infusette dans son enveloppe", "Elk builtje apart verpakt"),
@@ -57,11 +60,12 @@ def faces(e, piste):
     E5 = [v[3:], ("Pyramid bag", "Room for flavours", "to unfold"), ("Sealed freshness", "Each bag in its", "own envelope"), ("2 g per bag", "The right dose", "for a large cup"), ("A Belgian brand", "4 shops", "in Belgium")]
     p5 = e["pic5"]; hero = POS[ref][0][0][0] if ref != "279" else "Fraise"
     def pic(j, x, y): return f'<circle cx="{x}" cy="{y}" r="8" fill="{past if B else W0}"/>' + ing(hero, x, y, 2.9) if j == 0 else p5(j, x, y)
-    P = lambda j: 69.5 + 19 * j
-    side = (tete(92) + logo(46, 5, 15) + T(46, 45.2, 8.4, "5 bonnes raisons", PO, W0, 800, ls=-.1) + T(46, 51.4, 5, "de choisir Teatower", PO, W0, 600) + T(46, 56, 2.9, "5 goede redenen om voor Teatower te kiezen", PO, W0, 600)
+    P = lambda j: 66 + 20 * j
+    side = ("".join(tete(92)) + logo(46, 5, 15) + T(46, 36.6, 8.4, "5 bonnes raisons", PO, W0, 800, ls=-.1) + T(46, 43.4, 5, "de choisir Teatower", PO, W0, 600) + T(46, 48.8, 2.9, "5 goede redenen om voor Teatower te kiezen", PO, W0, 600)
         + "".join(pic(j, 13, P(j)) + T(24.5, P(j) - 1.4, 5.5, q[0], PO, dark, 800, "start", ls=-.1) + T(24.5, P(j) + 3, 3.2, q[1], PO, dark, 600, "start") + T(24.5, P(j) + 6.6, 2.7, q[2], PO, dark, 500, "start") for j, q in enumerate(L5)))
     # cote gauche = 2 rabats de ~58 mm colles : tout le texte tient sur les 56 mm cote face avant, grande tour sur le reste
-    left = (tete(92) + logo(46, 5, 15) + T(46, 45.2, 8.4, "5 good reasons", PO, W0, 800, ls=-.1) + T(46, 52, 5, "to choose Teatower", PO, W0, 600) + tr(PAG, 2.5, 82, 62, dark)
+    F9, B9 = tete(92)
+    left = (F9 + phare(18, 88, 60) + B9 + logo(46, 5, 15) + T(46, 38, 8.4, "5 good reasons", PO, W0, 800, ls=-.1) + T(46, 45.6, 5, "to choose Teatower", PO, W0, 600) + tr(PAG, 2.5, 79, 64, dark)
         + "".join(pic(j, 45.5, P(j)) + T(55.5, P(j) - 1.8, 4.1, q[0], PO, dark, 800, "start", ls=-.1) + T(55.5, P(j) + 2.4, 3.2, q[1], PO, dark, 600, "start") + T(55.5, P(j) + 6, 3.2, q[2], PO, dark, 600, "start") for j, q in enumerate(E5)))
     top = f'<rect width="95" height="92" fill="{W0}"/>' + logo(47.5, 36, 20)
     return front, side, left, top
