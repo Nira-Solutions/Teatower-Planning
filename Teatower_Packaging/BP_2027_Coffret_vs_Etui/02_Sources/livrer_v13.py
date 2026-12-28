@@ -8,3 +8,6 @@ for m, t in (("scene", "4_boites"), ("display", "display_x8"), ("faces_279", "Pa
 o = Image.new("RGB", (4 * 960, 1590), "#FFFFFF")
 for i, r in enumerate(("279", "735", "631", "880")): o.paste(Image.open(f"build/tex12k_{r}_front.png").resize((950, 1580), Image.LANCZOS), (i * 960 + 5, 5))
 o.save(O + "V13_faces_avant.png")
+o = Image.new("RGB", (4 * 930, 1590), "#FFFFFF")
+for i, r in enumerate(("279", "735", "631", "880")): o.paste(Image.open(f"build/tex12k_{r}_left.png").resize((920, 1580), Image.LANCZOS), (i * 930 + 5, 5))
+o.save(O + "V13_cotes_anglais_QR.png")

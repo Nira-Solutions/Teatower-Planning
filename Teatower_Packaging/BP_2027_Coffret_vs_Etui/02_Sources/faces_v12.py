@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """V12 (retour Alex Gillis, 28/12/2026) : tour + nom cote a cote, nom du the dans un bandeau « toit de pagode » (signature commune), PETIT (Nicolas 28/12), saveurs en grand (texte et dessins), texte reduit,
 5 raisons FR/NL a droite et EN a gauche. PISTE=a : une couleur de fond par recette ; PISTE=b : fond blanc unique, la couleur vient des ingredients. Appele par mockup_v9.py (VER=v12)."""
-import math, os, re
+import json, math, os, re
 # fonds uniques testes : nom, couleur, sombre ?
 FONDS = {"b": ("Blanc", "#FFFDF8", 0), "c": ("Noir", "#141213", 1), "d": ("Bleu pétrole", "#0B4F57", 1), "e": ("Bleu nuit", "#16244F", 1), "f": ("Aubergine", "#431A3D", 1), "g": ("Vert sapin", "#17432F", 1),
          "h": ("Jaune soleil", "#FFD447", 0), "i": ("Corail", "#FF8A73", 0), "j": ("Sable", "#EBD5B3", 0)}
@@ -42,10 +42,16 @@ def lavande(x, y, s):
     return f'<g transform="translate({x} {y}) scale({s})">{g}<rect x="-.75" y="1.55" width="1.5" height=".62" rx=".25" fill="#E2467C"/><path d="M0,1.86 q-1.3,-.9 -1.5,.05 q.2,.8 1.5,-.05 q1.3,-.9 1.5,.05 q-.2,.8 -1.5,-.05Z" fill="#F06A98"/></g>'
 BIO = ("735", "880")
 def coin_bio(T):
-    """coin BIO blanc au-dessus du sceau belge : eurofeuille 13,5 x 9 mm (minimum legal), code BE-BIO-01 et origine, comme sur les emballages I0735 (Nicolas 28/12 ; pas le logo Certisys)"""
+    """au-dessus du sceau belge, sans encadre ni mot BIO (Nicolas) : eurofeuille 16 x 11 mm (minimum legal 13,5 x 9), code BE-BIO-01 et origine, comme sur les emballages I0735 (Nicolas 28/12 ; pas le logo Certisys)"""
     e = re.sub(r"^.*?<svg[^>]*>", "", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "eurofeuille.svg"), encoding="utf-8").read(), flags=re.S).rsplit("</svg>", 1)[0]
-    return ('<path d="M75.4,132 V113 Q75.4,106.6 81.8,106.6 H96 V132Z" fill="#FFFFFF"/>' + T(85.4, 113.2, 6.4, "BIO", "Poppins", "#1E1A18", 800) + f'<svg x="78.65" y="114.4" width="13.5" height="9.05" viewBox="0 0 400 268">{e}</svg>'
-            + "".join(T(85.4, 125.9 + 2.5 * k, 2.2, t, "Poppins", "#1E1A18", 600) for k, t in enumerate(("BE-BIO-01", "Agriculture", "UE / non-UE"))))
+    return (f'<svg x="76.2" y="113.4" width="16.2" height="10.86" viewBox="0 0 400 268">{e}</svg>'
+            + "".join(T(84.3, 127.6 + 2.6 * k, 3, t, "Poppins", "#1E1A18", 600) for k, t in enumerate(("BE-BIO-01",))))
+QR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "qr_v13.json")))
+def qr(ref, T, tx, x=4, y=122.5, c=26):
+    """QR code vers la fiche I0xxx du site (qr_urls.json) ; 4 modules de zone blanche ; entierement sur le rabat arriere, hors du joint"""
+    q = QR[ref]; k = c / (q["n"] + 8)
+    return (T(x + c/2, y - 5.2, 3.6, "Scannez-moi", "Poppins", tx, 800) + T(x + c/2, y - 1.6, 2.9, "Scan me", "Poppins", tx, 600) + f'<rect x="{x}" y="{y}" width="{c}" height="{c}" rx="1.4" fill="#FFFFFF"/>'
+            f'<path transform="translate({x+4*k:.3f} {y+4*k:.3f}) scale({k:.5f})" d="{q["d"]}" fill="#000000" shape-rendering="crispEdges"/>')
 def faces(e, piste):
     T, ref, base, dark, ic, PO, PAG = (e[k] for k in ("T", "ref", "base", "dark", "ic", "PO", "PAG")); INK, W0 = "#0B0B0B", "#FFFDF8"; B = piste == "b"
     past = {"279": "#FFB3D1", "735": "#FFD58A", "631": "#BDEBB0", "880": "#B5DBFA"}[ref]
@@ -85,7 +91,7 @@ def faces(e, piste):
     side = (tete(92) + logo(46, 5, 15) + T(46, 43.6, 8, "5 bonnes raisons", PO, W0, 800) + T(46, 50.6, 5, "de choisir Teatower", PO, W0, 600) + T(46, 59, 2.9, "5 goede redenen om voor Teatower te kiezen", PO, tx, 600)
         + "".join(pic(j, 13, P(j)) + T(24.5, P(j) - 1.4, 5.5, q[0], PO, tx, 800, "start", ls=-.1) + T(24.5, P(j) + 3, 3.2, q[1], PO, tx, 600, "start") + T(24.5, P(j) + 6.6, 2.7, q[2], PO, tx, 500, "start") for j, q in enumerate(L5)))
     # cote gauche = 2 rabats de ~58 mm colles : tout le texte tient sur les 56 mm cote face avant, ingredients en grand sur le reste
-    left = (tete(92) + logo(46, 5, 15) + T(46, 43.6, 8, "5 good reasons", PO, W0, 800) + T(46, 50.6, 5, "to choose Teatower", PO, W0, 600) + "".join(f"<g{st}>{ing(n_, 17, 78 + 30 * q, z)}</g>" for q, (n_, z) in enumerate(PILE[ref]))
+    left = (tete(92) + logo(46, 5, 15) + T(46, 43.6, 8, "5 good reasons", PO, W0, 800) + T(46, 50.6, 5, "to choose Teatower", PO, W0, 600) + "".join(f"<g{st}>{ing(n_, 17, 73 + 26 * q, z * .88)}</g>" for q, (n_, z) in enumerate(PILE[ref][:2])) + qr(ref, T, tx)
         + "".join(pic(j, 45.5, P(j)) + T(55.5, P(j) - 1.8, 4.1, q[0], PO, tx, 800, "start", ls=-.1) + T(55.5, P(j) + 2.4, 3.2, q[1], PO, tx, 600, "start") + T(55.5, P(j) + 6, 3.2, q[2], PO, tx, 600, "start") for j, q in enumerate(E5)))
     top = f'<rect width="95" height="92" fill="{W0}"/>' + logo(47.5, 36, 20)
     return front, side, left, top
