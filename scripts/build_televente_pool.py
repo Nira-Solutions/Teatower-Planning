@@ -95,6 +95,18 @@ FORCE_TELEVENTE_PIDS = {
     #        via l'EDI Carrefour -> tag [NO-MERCH], ni visite ni appel.
 }
 
+# DORMANTS > 12 MOIS (28/12/2026, REGLES §24) : derniere commande plus vieille que
+# le lookback de 12 mois -> sortis des deux pools sans alerte. Leurs commandes sont
+# lues sur 24 mois pour qu'ils restent chez Vanessa (bloc win-back).
+DORMANTS_24M_PIDS = {
+    9016,    # Carrefour Market Walcourt - derniere commande 16/10/2025
+    113634,  # Carrefour Market Eupen Rotenberg - 13/10/2025
+    8488,    # Hyper Carrefour Drogenbos - 06/08/2025
+    9159,    # Carrefour Market Etterbeek - 18/07/2025
+    7279,    # Carrefour Market Etterbeek Cinquantenaire - 25/04/2025 (refuse le merch)
+}
+FORCE_TELEVENTE_PIDS |= DORMANTS_24M_PIDS
+
 # EXTRA TELEVENTE (Nicolas 17/09/2026) : clients HORS ENSEIGNE GMS suivis par
 # appel. Pendant exact de EXTRA_MERCH_PIDS cote merch : sans cette liste,
 # `is_gms()` les ecarte AVANT la segmentation et ils n'apparaissent dans aucun
@@ -133,7 +145,9 @@ PRIORITE_PIDS = {
     123144: "bon client jamais visite depuis le 02/07 — ne pas louper",
     8869: "hors planning depuis avril — le 17/11 : « passe via centrale », à confirmer avec Christophe",
     120491: "hors planning depuis mai — rappel du 17/11 jamais fait : demander Antoine, jeudi matin",
-    120156: "hors planning depuis mai — injoignable le 17/11, demander Kevin Demarteau",
+    120156: "hors planning depuis mai — injoignable le 17/11 et le 22/12, demander Kevin Demarteau",
+    9016: "rappel promis le 17/11 jamais fait — voir si display 8 OK",
+    9159: "rappel promis le 17/11 jamais fait — demander Mr Degives",
     3171: "hors planning depuis avril — mail envoyé le 17/11, relancer",
 }
 
@@ -308,6 +322,13 @@ def main():
     sos = models.execute_kw(DB, uid, PASSWORD, "sale.order", "search_read",
         [[("state", "in", ["sale", "done"]), ("date_order", ">=", lookback.isoformat())]],
         {"fields": ["id", "partner_id", "partner_shipping_id", "date_order"]})
+    dorm = list(DORMANTS_24M_PIDS)
+    vus = {s["id"] for s in sos}
+    sos += [s for s in models.execute_kw(DB, uid, PASSWORD, "sale.order", "search_read",
+        [[("state", "in", ["sale", "done"]),
+          ("date_order", ">=", (today - timedelta(days=730)).isoformat()),
+          "|", ("partner_id", "in", dorm), ("partner_shipping_id", "in", dorm)]],
+        {"fields": ["id", "partner_id", "partner_shipping_id", "date_order"]}) if s["id"] not in vus]
     pids = set()
     for s in sos:
         if s["partner_shipping_id"]:

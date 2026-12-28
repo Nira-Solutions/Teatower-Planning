@@ -441,3 +441,7 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 ## 2026-12-23 — AD Delhaize Jodoigne placé le lun 28/12 (Nicolas)
 - #121054 : réassort urgent, arrêt avant la boutique de Waterloo pendant la livraison des magasins Teatower. Sans heure fixe (préparation d'abord). Base → Jodoigne → Waterloo → base : 229 km, 3 h 21 de route (OSRM ×1,15).
 - Exception à « pas de dépôt boutique le lundi » : demande de Nicolas, colis préparé le matin même.
+
+## 2026-12-28 — Télévente S53 (28/12-01/01) générée (Nicolas)
+- Notes de Vanessa des 22 et 23/12 converties en tags (13 fiches). 17 appels + 30 relais merch, 24 créneaux sur 4 jours (ven 01/01 férié).
+- 5 magasins absents des deux listes (dernière commande > 12 mois) remis en télévente : `DORMANTS_24M_PIDS`. Etterbeek et Walcourt en priorité (rappel promis le 17/11, jamais fait).
