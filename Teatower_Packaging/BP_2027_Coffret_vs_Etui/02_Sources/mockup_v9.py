@@ -36,8 +36,9 @@ MOTS = {"279": ("Comme un goûter chez elle,", "sans devoir débarrasser."), "73
 # saveurs d'abord, nom du produit ensuite (Nicolas 17/12)
 SAV = {"279": ("Fraise, mûre,", "cassis, framboise"), "735": ("Pêche",), "631": ("Fraise, rose", "& lavande"), "880": ("Bergamote", "& bleuet"), "832": ("",)}
 sys.path.insert(0, HERE); import textes_legaux as TL
-VER = os.environ.get("VER", "v9"); T9 = "tex9" if VER == "v9" else "tex11"   # VER=v11 : dos 5 langues (dos_v11.py)
-if VER == "v11": import dos_v11 as D11
+VER = os.environ.get("VER", "v9"); PISTE = os.environ.get("PISTE", "a"); T9 = {"v9": "tex9", "v11": "tex11"}.get(VER, "tex12" + PISTE)   # VER=v11 : dos 5 langues (dos_v11.py)
+if VER != "v9": import dos_v11 as D11
+if VER == "v12": import faces_v12 as V12
 U = [0]
 def uid(p): U[0] += 1; return f"{p}{U[0]}"
 
@@ -46,7 +47,8 @@ def make(ref, i):
     ns = {"__name__": f"mk{ref}"}
     exec(SRC.replace('"boxes.json"), "279"]', f'"boxes.json"), "{ref}"]'), ns)
     gb = ns["gb"]; gb._CLIP[0] = gb._FLAG_N[0] = 1000 * (i + 1)
-    base, dark, light, txt, pop = PAL[ref]; c = gb.CFG; T, fr = ns["T"], ns["fruit"]
+    base, dark, light, txt, pop = PAL[ref]; c = gb.CFG; X_left = ""; T, fr = ns["T"], ns["fruit"]
+    if VER == "v12" and PISTE == "b": base = "#FFFDF8"
     L, fl = c["lid_lines"], c["flavours"]; l1, l2 = LIQ[ref]
 
     def rays(cx, cy, n=14, R=190):
@@ -259,10 +261,11 @@ def make(ref, i):
     X_back = (f'<rect width="95" height="158" fill="{base}"/><rect x="-1" y="-1" width="97" height="14.2" fill="{bb}"/>' + trace(PAG["mot"], 15.5, 3.4, 23, bi) + T(91, 6.6, 3.8, " ".join(L), PF, dark if BAND != "noir" else bi, 700, "end") + T(91, 10.4, 2.5, " ".join(S_).replace("&", "&amp;") if "&amp;" not in " ".join(S_) else " ".join(S_), PO, dark, 600, "end")
         + '<rect x="15.5" y="14.6" width="75.5" height="141.2" rx="2" fill="#FFFDF8"/><g transform="translate(17.5 16)">' + TL.dos(ref, dark, 71.5, 115.6) + '</g>' + eu
         + ns["ean13"](54, 132.5, 35, 22) + '<rect x="56.5" y="139.5" width="30" height="5.6" fill="#FFE600"/>' + T(71.5, 143.3, 2.9, "EAN à attribuer", PO, "#000", 600))
-    if VER == "v11":
+    if VER != "v9":
         X_front = X_front.replace("40 g ℮", '40 g <tspan font-size="4.4">℮</tspan>')
         e = re.sub(r"^.*?<svg[^>]*>", "", open(os.path.join(HERE, "eurofeuille.svg"), encoding="utf-8").read(), flags=re.S).rsplit("</svg>", 1)[0]
         X_back = D11.dos(ref, dark, base, bb, bi, trace(PAG["mot"], 6.2, 2.4, 21, bi), T, " ".join(L), " ".join(S_), e)
+    if VER == "v12": X_front, X_side, X_left, X_top = V12.faces({**globals(), **locals()}, PISTE)
     # ---- piste B : le drapeau descend du dessus sur l'avant
     fh = 19
     flag = lambda w, h: "".join(f'<rect x="{w/3*j:.2f}" width="{w/3+.05:.2f}" height="{h}" fill="{q}"/>' for j, q in enumerate((NOIR, JAUNE, ROUGE)))
@@ -277,10 +280,10 @@ def make(ref, i):
     for q, f in (("A", (A_front, A_side, A_top)), ("B", (B_front, B_side, B_top)), ("C", (C_front, A_side, A_top)), ("D", (D_front, D_side, D_top))):
         ns["etui"] = lambda *_, f=f: f
         out[q] = dict(front=f[0], side=f[1], top=f[2], box=ns["box_E"](0, 0, BD, N))
-    out["X"] = dict(under=D11.dessous(ref, ns["ean13"]) if VER == "v11" else "", front=X_front, side=X_side, top=X_top, back=X_back, base=base, dark=dark, band=bb)
+    out["X"] = dict(under=D11.dessous(ref, ns["ean13"]) if VER != "v9" else "", left=X_left, front=X_front, side=X_side, top=X_top, back=X_back, base=base, dark=dark, band=bb)
     return out
 R = [make(r, i) for i, r in enumerate(("279", "735", "631", "880"))]
-css = (D11.CSS if VER == "v11" else "") + TL.CSS + open(os.path.join(B, "fonts_local.css"), encoding="utf-8").read() + "@font-face{font-family:Poppins;font-weight:800;src:url(poppins800.woff)}"
+css = (D11.CSS if VER != "v9" else "") + TL.CSS + open(os.path.join(B, "fonts_local.css"), encoding="utf-8").read() + "@font-face{font-family:Poppins;font-weight:800;src:url(poppins800.woff)}"
 if INSPI: lab_bg = ('#FFE3EC', '#F9BFD0')
 else: lab_bg = ('#FBF7F2', '#E9DFD5')
 HEAD = '''<defs><radialGradient id="bg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#FBF7F2"/><stop offset="1" stop-color="#E9DFD5"/></radialGradient>
@@ -298,7 +301,8 @@ if INSPI:
     # 1. textures pour le rendu 3D (20 px/mm), avec la predecoupe en filigrane sur la face
     perf = '<g fill="none" stroke="#000" stroke-opacity=".28" stroke-width=".3"><path d="M0,132 H40 M55,132 H95" stroke-dasharray="2.4 1.2"/><path d="M40,132 A7.5,7.5 0 0 1 55,132"/></g>'
     for rf, r in zip(("279", "735", "631", "880"), R):
-        for nm, w, h in (("front", 95, 158), ("side", 92, 158), ("top", 95, 92), ("back", 95, 158)):
+        for nm, w, h in (("front", 95, 158), ("side", 92, 158), ("top", 95, 92), ("back", 95, 158), *((("left", 92, 158),) if VER == "v12" else ())):
+            if VER == "v12" and nm == "front": perf = perf.replace(".28", ".2")
             open(os.path.join(B, f"{T9}_{rf}_{nm}.html"), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} html,body{{margin:0}}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="{w*20}" height="{h*20}" viewBox="0 0 {w} {h}">{r["defs"]}{r["X"][nm]}{perf if nm == "front" else ""}</svg></body></html>')
     # 2. mise a plat sur le gabarit x20 (gabarit_x20.json, en mm), page PDF a l'echelle 1:1
     G = json.load(open(os.path.join(HERE if "HERE" in globals() else os.path.dirname(os.path.abspath(__file__)), "Boite_x20_semi_auto", "gabarit_x20.json")))
