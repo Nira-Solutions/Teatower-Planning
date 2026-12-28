@@ -5,6 +5,7 @@
 FONDS = {"b": ("Blanc", "#FFFDF8", 0), "c": ("Noir", "#141213", 1), "d": ("Bleu pétrole", "#0B4F57", 1), "e": ("Bleu nuit", "#16244F", 1), "f": ("Aubergine", "#431A3D", 1), "g": ("Vert sapin", "#17432F", 1),
          "h": ("Jaune soleil", "#FFD447", 0), "i": ("Corail", "#FF8A73", 0), "j": ("Sable", "#EBD5B3", 0)}
 NOM = {"279": "Le panier de grand-maman", "735": "Pêche de vigne", "631": "Le thé des amoureux", "880": "Blue Earl Grey"}
+FAM = {"279": "INFUSION FRUITS", "735": "ROOIBOS", "631": "THÉ VERT", "880": "THÉ NOIR"}   # famille en grand, nom en petit dessous (Nicolas 28/12)
 DESC = {"279": ("Infusion de fruits aromatisée", ("Fraise, mûre,", "cassis, framboise"), "Vruchteninfusie: aardbei, braam, zwarte bes, framboos"),
         "735": ("Rooibos vert bio aromatisé", ("Pêche", "& vanille"), "Groene rooibos bio: perzik & vanille"),
         "631": ("Thé vert aromatisé", ("Fraise, rose", "& lavande"), "Groene thee: aardbei, roos & lavendel"),
@@ -41,7 +42,7 @@ def faces(e, piste):
         c = w / 2; return (f'M-1,{y0+4.5+dy} C{w*.03:.2f},{y0+8+dy} {w*.12:.2f},{y0+8.4+dy} {w*.23:.2f},{y0+6.4+dy} C{w*.36:.2f},{y0+4+dy} {w*.45:.2f},{y0+2+dy} {c},{y0+dy} '
                            f'C{w*.55:.2f},{y0+2+dy} {w*.64:.2f},{y0+4+dy} {w*.77:.2f},{y0+6.4+dy} C{w*.88:.2f},{y0+8.4+dy} {w*.97:.2f},{y0+8+dy} {w+1},{y0+4.5+dy}'), y1
     def tete(w):
-        d, y1 = toit(w, 24.5, 45); d2, _ = toit(w, 24.5, 45, 1.7)
+        d, y1 = toit(w, 24.5, 54); d2, _ = toit(w, 24.5, 54, 1.7)
         return f'<rect width="{w}" height="158" fill="{base}"/><path d="{d} V-1 H-1Z" fill="{W0}"/><path d="{d} V{y1} H-1Z" fill="{dark}"/><path d="{d2}" fill="none" stroke="{W0}" stroke-width=".55" opacity=".9"/>'
     nom = NOM[ref]; a, b, nl = DESC[ref]; amp = lambda t: t.replace("&", "&amp;")
     def ing(n, x, y, s):
@@ -53,20 +54,20 @@ def faces(e, piste):
     defs = '<defs><filter id="colle" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius=".75" result="m"/><feFlood flood-color="#FFFDF8"/><feComposite in2="m" operator="in" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
     foot = (f'<rect x="-1" y="132" width="97" height="28" fill="{dark}"/>' + T(4.5, 149.6, 17.5, "×20", PO, W0, 800, "start", ls=-.5) + T(5.4, 154.8, 3.5, '20 × 2 g = 40 g <tspan font-size="4.4">℮</tspan>', PO, W0, 600, "start")
         + e["picto"](45, 139, 10.5, 9.6, W0, dark) + T(53, 143, 3.7, "Infusettes", PO, W0, 800, "start") + T(53, 147.2, 3.7, "pyramides", PO, W0, 800, "start") + T(53, 151.4, 3, "sous enveloppe", PO, W0, 600, "start") + e["seal"](85, 145, 7.6))
-    front = (defs + tete(95) + logo(47.5, 3.6, 18.5) + T(47.5, 41.8, 5.6, nom, PO, W0, 800)
-        + f'<circle cx="47.5" cy="72" r="24.5" fill="{past if B or S else W0}" opacity="{1 if B or S else .55}"/>' + e["steam"](47, 70, 16, dark if B else "#FFFFFF", gap=9, sw=2.4) + grp(POS[ref][0]) + e["cup_glass"](47, 71, 37, 23) + grp(POS[ref][1])
-        + T(47.5, 101.9, 4, a, PO, tx, 600) + "".join(T(47.5, 110.2 + 9.8 * q, 9.3, amp(t), PO, tx, 800, ls=-.2) for q, t in enumerate(b)) + T(47.5, 124, 2.4, amp(nl), PO, tx, 600) + foot)
+    front = (defs + tete(95) + logo(47.5, 3.6, 18.5) + T(47.5, 43.8, 8.6, FAM[ref], PO, W0, 800, ls=.1) + T(47.5, 50.8, 5, nom, PO, W0, 600)
+        + '<g transform="translate(47.5 78.2) scale(.92) translate(-47.5 -72)">' + f'<circle cx="47.5" cy="72" r="24.5" fill="{past if B or S else W0}" opacity="{1 if B or S else .55}"/>' + e["steam"](47, 70, 16, dark if B else "#FFFFFF", gap=9, sw=2.4) + grp(POS[ref][0]) + e["cup_glass"](47, 71, 37, 23) + grp(POS[ref][1]) + '</g>'
+        + "".join(T(47.5, 110.8 + 9.6 * q, 9.3, amp(t), PO, tx, 800, ls=-.2) for q, t in enumerate(b)) + T(47.5, 124, 2.4, amp(nl), PO, tx, 600) + foot)
     v = VRAI.get(ref, VR)
     L5 = [v[:3], ("L'infusette pyramide", "Les saveurs ont la place de se libérer", "Piramidebuiltje, meer ruimte voor smaak"), ("Fraîcheur préservée", "Chaque infusette dans son enveloppe", "Elk builtje apart verpakt"),
           ("2 g par infusette", "Le bon dosage pour une grande tasse", "2 g per builtje, de juiste dosering"), ("Une marque belge", "Liège, Namur, Rocourt, Waterloo", "Een Belgisch merk")]
     E5 = [v[3:], ("Pyramid bag", "Room for flavours", "to unfold"), ("Sealed freshness", "Each bag in its", "own envelope"), ("2 g per bag", "The right dose", "for a large cup"), ("A Belgian brand", "4 shops", "in Belgium")]
     p5 = e["pic5"]; hero = POS[ref][0][0][0] if ref != "279" else "Fraise"
     def pic(j, x, y): return f'<circle cx="{x}" cy="{y}" r="8" fill="{past if B else W0}"/>' + ing(hero, x, y, 2.9) if j == 0 else (p5(j, x, y).replace(base, W0) if S else p5(j, x, y))
-    P = lambda j: 69.5 + 19 * j
-    side = (tete(92) + logo(46, 5, 15) + T(46, 42, 6.4, "5 bonnes raisons", PO, W0, 800) + T(46, 52, 4.8, "de choisir Teatower", PO, tx, 600) + T(46, 56.4, 2.9, "5 goede redenen om voor Teatower te kiezen", PO, tx, 600)
+    P = lambda j: 71 + 18.7 * j
+    side = (tete(92) + logo(46, 5, 15) + T(46, 43.6, 8, "5 bonnes raisons", PO, W0, 800) + T(46, 50.6, 5, "de choisir Teatower", PO, W0, 600) + T(46, 59, 2.9, "5 goede redenen om voor Teatower te kiezen", PO, tx, 600)
         + "".join(pic(j, 13, P(j)) + T(24.5, P(j) - 1.4, 5.5, q[0], PO, tx, 800, "start", ls=-.1) + T(24.5, P(j) + 3, 3.2, q[1], PO, tx, 600, "start") + T(24.5, P(j) + 6.6, 2.7, q[2], PO, tx, 500, "start") for j, q in enumerate(L5)))
     # cote gauche = 2 rabats de ~58 mm colles : tout le texte tient sur les 56 mm cote face avant, ingredients en grand sur le reste
-    left = (tete(92) + logo(46, 5, 15) + T(46, 42, 6.4, "5 good reasons", PO, W0, 800) + T(46, 53, 4.8, "to choose Teatower", PO, tx, 600) + "".join(f"<g{st}>{ing(n_, 17, 78 + 30 * q, z)}</g>" for q, (n_, z) in enumerate(PILE[ref]))
+    left = (tete(92) + logo(46, 5, 15) + T(46, 43.6, 8, "5 good reasons", PO, W0, 800) + T(46, 50.6, 5, "to choose Teatower", PO, W0, 600) + "".join(f"<g{st}>{ing(n_, 17, 78 + 30 * q, z)}</g>" for q, (n_, z) in enumerate(PILE[ref]))
         + "".join(pic(j, 45.5, P(j)) + T(55.5, P(j) - 1.8, 4.1, q[0], PO, tx, 800, "start", ls=-.1) + T(55.5, P(j) + 2.4, 3.2, q[1], PO, tx, 600, "start") + T(55.5, P(j) + 6, 3.2, q[2], PO, tx, 600, "start") for j, q in enumerate(E5)))
     top = f'<rect width="95" height="92" fill="{W0}"/>' + logo(47.5, 36, 20)
     return front, side, left, top
