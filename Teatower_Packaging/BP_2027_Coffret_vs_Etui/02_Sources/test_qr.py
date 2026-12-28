@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Relit les QR codes sur les faces rendues V13 et compare a qr_urls.json."""
+"""Relit les QR codes sur les faces rendues V14 et compare a qr_urls.json."""
 import cv2, json
 for r, u in json.load(open("qr_urls.json")).items():
     i = cv2.imread(f"build/tex12k_{r}_left.png"); c = i[2430:2990, 60:620]

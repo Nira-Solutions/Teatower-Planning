@@ -1,9 +1,9 @@
 PACKAGING GMS 2027 - BOITES x20
 
-00_EN_VIGUEUR_V11       La version a utiliser (24/12/2026)
-00_V13_A_VALIDER        Derniere version (28/12/2026) : une couleur par boite, rouge rooibos, vert the vert
+00_V14_A_VALIDER        Derniere version (28/12/2026) : V13 + feuille bio BE-BIO-01, nouvelle lavande, QR codes, vue 3D des 6 faces
+00_EN_VIGUEUR_V11       Version avec PDF imprimeur (24/12/2026), en attendant la validation de la V14
    1_Mockups_3D         Boites en 3D : face, dos, toutes les faces, display
    2_A_plat_et_dos      Boites a plat et dos en 5 langues
    3_PDF_imprimeur      PDF taille reelle pour Boxmaker
-01_Anciennes_versions   V1 a V10 et V12, un dossier par version (V9 = meme face avant que la V11)
+01_Anciennes_versions   V1 a V10, V12 et V13, un dossier par version (V9 = meme face avant que la V11)
 02_Sources              Scripts et fichiers de travail, ne pas modifier

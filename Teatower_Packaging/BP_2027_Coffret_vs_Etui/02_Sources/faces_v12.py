@@ -46,7 +46,7 @@ def coin_bio(T):
     e = re.sub(r"^.*?<svg[^>]*>", "", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "eurofeuille.svg"), encoding="utf-8").read(), flags=re.S).rsplit("</svg>", 1)[0]
     return (f'<svg x="76.2" y="113.4" width="16.2" height="10.86" viewBox="0 0 400 268">{e}</svg>'
             + "".join(T(84.3, 127.6 + 2.6 * k, 3, t, "Poppins", "#1E1A18", 600) for k, t in enumerate(("BE-BIO-01",))))
-QR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "qr_v13.json")))
+QR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "qr_v14.json")))
 def qr(ref, T, tx, x=4, y=122.5, c=26):
     """QR code vers la fiche I0xxx du site (qr_urls.json) ; 4 modules de zone blanche ; entierement sur le rabat arriere, hors du joint"""
     q = QR[ref]; k = c / (q["n"] + 8)

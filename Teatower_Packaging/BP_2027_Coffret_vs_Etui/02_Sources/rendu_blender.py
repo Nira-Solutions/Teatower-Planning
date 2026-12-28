@@ -131,6 +131,16 @@ elif MODE.startswith("faces_"):
     r = MODE[6:]; cyclo({"279": "#FBD5E3", "735": "#FCE3BF", "631": "#D9F0D2", "880": "#D3E6F8"}[r])
     boite(r, -20.5, 0, 0, -34); boite(r, -3.6, 1, 0, 180); boite(r, 12.6, -5, 4.6, 0, -90); boite(r, 28, 0, 0, 34)
     camera((3.6, -108, 44), (3.6, 0, 7.0), 62, 114, 16); RAT = .44
+elif MODE.startswith("six_"):
+    # V14 : les 6 faces d'une recette, chacune tournee vers la camera, sur deux gradins etiquetes
+    r = MODE[4:]; fond, grad, enc = {"279": ("#FBD5E3", "#FDE9F0", "#B00F3E"), "735": ("#FBD3C6", "#FDE8E0", "#A81405"), "631": ("#D9F0D2", "#ECF8E8", "#0F6B35"), "880": ("#D3E6F8", "#EAF3FC", "#1B3DB5")}[r]
+    cyclo(fond); H2 = 21.5; bloc(46, 13, H2, (0, 9, 0), grad); bloc(46, 21, 2.6, (0, -9, 0), grad)
+    boite(r, -14.6, 8.6, H2, -9); boite(r, 0, 8.6, H2, -90); boite(r, 14.6, 8.6, H2, 189)
+    boite(r, -14.6, -12.4, 2.6, 81); boite(r, 0, -1.2, 2.6+4.6, 0, 90); boite(r, 14.6, -17, 2.6+4.6, 0, -90)
+    for y, z, noms in ((2.5, H2-1.35, ("Face avant", "Côté français / néerlandais", "Dos")), (-19.5, 1.3, ("Côté anglais + QR code", "Dessus", "Dessous + code-barres"))):
+        for i, t in enumerate(noms):
+            cu = bpy.data.curves.new("nom", "FONT"); cu.body = t; cu.size = 1.0; cu.align_x = "CENTER"; cu.align_y = "CENTER"; cu.font = bpy.data.fonts.load(r"C:\Windows\Fonts\arialbd.ttf", check_existing=True); cu.materials.append(mat("encre", enc)); o = bpy.data.objects.new("nom", cu); C.objects.link(o); o.location = (-14.6+i*14.6, y-.03, z); o.rotation_euler = (math.radians(90), 0, 0)
+    camera((0, -150, 42), (0, 0, 19.0), 98, 152, 22); RAT = .9
 elif MODE == "scene":
     W.node_tree.nodes["Background"].inputs[0].default_value = lin("#FFFFFF"); W.node_tree.nodes["Background"].inputs[1].default_value = .6
     # fond continu (cyclo)
