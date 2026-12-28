@@ -46,6 +46,7 @@ LOCATIONS = {
     "Liège": "84371767635",
     "Namur": "84371865939",
     "Waterloo": "108808798547",
+    "Rocourt": "131103195475",
 }
 INSTRUCTIONS = (
     "Apportez votre e-mail de confirmation lorsque vous venez récupérer votre commande.\n"

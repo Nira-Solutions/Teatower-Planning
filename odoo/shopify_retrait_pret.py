@@ -62,6 +62,7 @@ MAGASINS = {
     25: ("Liege", "84371767635"),
     39: ("Waterloo", "108808798547"),
     51: ("Namur", "84371865939"),
+    99: ("Rocourt", "131103195475"),
 }
 CHAMP = "x_shopify_pret"
 FENETRE_JOURS = 5
