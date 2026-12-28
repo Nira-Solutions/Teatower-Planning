@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """V12 (retour Alex Gillis, 28/12/2026) : tour + nom cote a cote, nom du the dans un bandeau « toit de pagode » (signature commune), PETIT (Nicolas 28/12), saveurs en grand (texte et dessins), texte reduit,
 5 raisons FR/NL a droite et EN a gauche. PISTE=a : une couleur de fond par recette ; PISTE=b : fond blanc unique, la couleur vient des ingredients. Appele par mockup_v9.py (VER=v12)."""
-import math
+import math, os, re
 # fonds uniques testes : nom, couleur, sombre ?
 FONDS = {"b": ("Blanc", "#FFFDF8", 0), "c": ("Noir", "#141213", 1), "d": ("Bleu pétrole", "#0B4F57", 1), "e": ("Bleu nuit", "#16244F", 1), "f": ("Aubergine", "#431A3D", 1), "g": ("Vert sapin", "#17432F", 1),
          "h": ("Jaune soleil", "#FFD447", 0), "i": ("Corail", "#FF8A73", 0), "j": ("Sable", "#EBD5B3", 0)}
@@ -41,10 +41,11 @@ def lavande(x, y, s):
         g += f'<ellipse cx="0" cy="{-h-.75:.2f}" rx=".24" ry=".42" fill="#7D52D6"/></g>'
     return f'<g transform="translate({x} {y}) scale({s})">{g}<rect x="-.75" y="1.55" width="1.5" height=".62" rx=".25" fill="#E2467C"/><path d="M0,1.86 q-1.3,-.9 -1.5,.05 q.2,.8 1.5,-.05 q1.3,-.9 1.5,.05 q-.2,.8 -1.5,-.05Z" fill="#F06A98"/></g>'
 BIO = ("735", "880")
-def coin_bio():
-    """coin BIO blanc au-dessus du sceau belge ; logo Certisys officiel (charte OR3493), proportions d'origine, zone vide autour"""
-    return ('<path d="M72.6,132 V120 Q72.6,112.4 80.2,112.4 H96 V132Z" fill="#FFFFFF"/><text x="84.2" y="121.3" font-family="Poppins" font-weight="800" font-size="8" fill="#2A5135" text-anchor="middle">BIO</text>'
-            '<image href="../certisys_logo.png" x="75.2" y="123.6" width="18" height="6.27"/>')
+def coin_bio(T):
+    """coin BIO blanc au-dessus du sceau belge : eurofeuille 13,5 x 9 mm (minimum legal), code BE-BIO-01 et origine, comme sur les emballages I0735 (Nicolas 28/12 ; pas le logo Certisys)"""
+    e = re.sub(r"^.*?<svg[^>]*>", "", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "eurofeuille.svg"), encoding="utf-8").read(), flags=re.S).rsplit("</svg>", 1)[0]
+    return ('<path d="M75.4,132 V113 Q75.4,106.6 81.8,106.6 H96 V132Z" fill="#FFFFFF"/>' + T(85.4, 113.2, 6.4, "BIO", "Poppins", "#1E1A18", 800) + f'<svg x="78.65" y="114.4" width="13.5" height="9.05" viewBox="0 0 400 268">{e}</svg>'
+            + "".join(T(85.4, 125.9 + 2.5 * k, 2.2, t, "Poppins", "#1E1A18", 600) for k, t in enumerate(("BE-BIO-01", "Agriculture", "UE / non-UE"))))
 def faces(e, piste):
     T, ref, base, dark, ic, PO, PAG = (e[k] for k in ("T", "ref", "base", "dark", "ic", "PO", "PAG")); INK, W0 = "#0B0B0B", "#FFFDF8"; B = piste == "b"
     past = {"279": "#FFB3D1", "735": "#FFD58A", "631": "#BDEBB0", "880": "#B5DBFA"}[ref]
@@ -73,7 +74,7 @@ def faces(e, piste):
         + e["picto"](45, 139, 10.5, 9.6, W0, dark) + T(53, 143, 3.7, "Infusettes", PO, W0, 800, "start") + T(53, 147.2, 3.7, "pyramides", PO, W0, 800, "start") + T(53, 151.4, 3, "sous enveloppe", PO, W0, 600, "start") + e["seal"](85, 145, 7.6))
     front = (defs + tete(95) + logo(47.5, 3.6, 18.5) + T(47.5, 43.8, 8.6, FAM[ref], PO, W0, 800, ls=.1) + T(47.5, 50.8, 5, nom, PO, W0, 600)
         + '<g transform="translate(47.5 78.2) scale(.92) translate(-47.5 -72)">' + f'<circle cx="47.5" cy="72" r="24.5" fill="{past if B or S else W0}" opacity="{1 if B or S else .55}"/>' + e["steam"](47, 70, 16, dark if B else "#FFFFFF", gap=9, sw=2.4) + grp(POS[ref][0]) + e["cup_glass"](47, 71, 37, 23) + grp(POS[ref][1]) + '</g>'
-        + "".join(T(47.5, 110.8 + 9.6 * q, 9.3, amp(t), PO, tx, 800, ls=-.2) for q, t in enumerate(b)) + T(47.5, 124, 2.4, amp(nl), PO, tx, 600) + foot + (coin_bio() if ref in BIO else ""))
+        + "".join(T(47.5, 110.8 + 9.6 * q, 9.3, amp(t), PO, tx, 800, ls=-.2) for q, t in enumerate(b)) + T(47.5, 124, 2.4, amp(nl), PO, tx, 600) + foot + (coin_bio(T) if ref in BIO else ""))
     v = VRAI.get(ref, VR)
     L5 = [v[:3], ("L'infusette pyramide", "Les saveurs ont la place de se libérer", "Piramidebuiltje, meer ruimte voor smaak"), ("Fraîcheur préservée", "Chaque infusette dans son enveloppe", "Elk builtje apart verpakt"),
           ("2 g par infusette", "Le bon dosage pour une grande tasse", "2 g per builtje, de juiste dosering"), ("Une marque belge", "Liège, Namur, Rocourt, Waterloo", "Een Belgisch merk")]
