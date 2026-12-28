@@ -48,7 +48,7 @@ def make(ref, i):
     exec(SRC.replace('"boxes.json"), "279"]', f'"boxes.json"), "{ref}"]'), ns)
     gb = ns["gb"]; gb._CLIP[0] = gb._FLAG_N[0] = 1000 * (i + 1)
     base, dark, light, txt, pop = PAL[ref]; c = gb.CFG; X_left = ""; T, fr = ns["T"], ns["fruit"]
-    if VER == "v12" and PISTE == "b": base = "#FFFDF8"
+    if VER == "v12" and PISTE != "a": base = V12.FONDS[PISTE][1]   # fond unique : blanc (rejete), noir, bleu petrole
     L, fl = c["lid_lines"], c["flavours"]; l1, l2 = LIQ[ref]
 
     def rays(cx, cy, n=14, R=190):

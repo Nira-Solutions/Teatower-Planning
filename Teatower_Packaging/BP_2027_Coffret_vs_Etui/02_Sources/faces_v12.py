@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """V12 (retour Alex Gillis, 28/12/2026) : tour + nom cote a cote, nom du the dans un bandeau « toit de pagode » (signature commune), PETIT (Nicolas 28/12), saveurs en grand (texte et dessins), texte reduit,
 5 raisons FR/NL a droite et EN a gauche. PISTE=a : une couleur de fond par recette ; PISTE=b : fond blanc unique, la couleur vient des ingredients. Appele par mockup_v9.py (VER=v12)."""
+# fonds uniques testes : nom, couleur, sombre ?
+FONDS = {"b": ("Blanc", "#FFFDF8", 0), "c": ("Noir", "#141213", 1), "d": ("Bleu pétrole", "#0B4F57", 1), "e": ("Bleu nuit", "#16244F", 1), "f": ("Aubergine", "#431A3D", 1), "g": ("Vert sapin", "#17432F", 1),
+         "h": ("Jaune soleil", "#FFD447", 0), "i": ("Corail", "#FF8A73", 0), "j": ("Sable", "#EBD5B3", 0)}
 NOM = {"279": "Le panier de grand-maman", "735": "Pêche de vigne", "631": "Le thé des amoureux", "880": "Blue Earl Grey"}
 DESC = {"279": ("Infusion de fruits aromatisée", ("Fraise, mûre,", "cassis, framboise"), "Vruchteninfusie: aardbei, braam, zwarte bes, framboos"),
         "735": ("Rooibos vert bio aromatisé", ("Pêche", "& vanille"), "Groene rooibos bio: perzik & vanille"),
@@ -28,6 +31,7 @@ def peche(x, y, s, demi=False):
 def faces(e, piste):
     T, ref, base, dark, ic, PO, PAG = (e[k] for k in ("T", "ref", "base", "dark", "ic", "PO", "PAG")); INK, W0 = "#0B0B0B", "#FFFDF8"; B = piste == "b"
     past = {"279": "#FFB3D1", "735": "#FFD58A", "631": "#BDEBB0", "880": "#B5DBFA"}[ref]
+    S = FONDS.get(piste, (0, 0, 0))[2]; tx = past if S else dark      # fond sombre : textes clairs
     def tr(o, x, y, h, col):
         x0, y0, x1, y1 = o["box"]; k = h / (y1 - y0); return f'<path transform="translate({x-x0*k:.3f} {y-y0*k:.3f}) scale({k:.5f})" fill-rule="evenodd" fill="{col}" d="{" ".join(o["d"])}"/>'
     def logo(cx, y, h, col=INK):      # tour et nom cote a cote, traces officiels non modifies
@@ -50,19 +54,19 @@ def faces(e, piste):
     foot = (f'<rect x="-1" y="132" width="97" height="28" fill="{dark}"/>' + T(4.5, 149.6, 17.5, "×20", PO, W0, 800, "start", ls=-.5) + T(5.4, 154.8, 3.5, '20 × 2 g = 40 g <tspan font-size="4.4">℮</tspan>', PO, W0, 600, "start")
         + e["picto"](45, 139, 10.5, 9.6, W0, dark) + T(53, 143, 3.7, "Infusettes", PO, W0, 800, "start") + T(53, 147.2, 3.7, "pyramides", PO, W0, 800, "start") + T(53, 151.4, 3, "sous enveloppe", PO, W0, 600, "start") + e["seal"](85, 145, 7.6))
     front = (defs + tete(95) + logo(47.5, 3.6, 18.5) + T(47.5, 41.8, 5.6, nom, PO, W0, 800)
-        + f'<circle cx="47.5" cy="72" r="24.5" fill="{past if B else W0}" opacity="{1 if B else .55}"/>' + e["steam"](47, 70, 16, dark if B else "#FFFFFF", gap=9, sw=2.4) + grp(POS[ref][0]) + e["cup_glass"](47, 71, 37, 23) + grp(POS[ref][1])
-        + T(47.5, 101.9, 4, a, PO, dark, 600) + "".join(T(47.5, 110.2 + 9.8 * q, 9.3, amp(t), PO, dark, 800, ls=-.2) for q, t in enumerate(b)) + T(47.5, 124, 2.4, amp(nl), PO, dark, 600) + foot)
+        + f'<circle cx="47.5" cy="72" r="24.5" fill="{past if B or S else W0}" opacity="{1 if B or S else .55}"/>' + e["steam"](47, 70, 16, dark if B else "#FFFFFF", gap=9, sw=2.4) + grp(POS[ref][0]) + e["cup_glass"](47, 71, 37, 23) + grp(POS[ref][1])
+        + T(47.5, 101.9, 4, a, PO, tx, 600) + "".join(T(47.5, 110.2 + 9.8 * q, 9.3, amp(t), PO, tx, 800, ls=-.2) for q, t in enumerate(b)) + T(47.5, 124, 2.4, amp(nl), PO, tx, 600) + foot)
     v = VRAI.get(ref, VR)
     L5 = [v[:3], ("L'infusette pyramide", "Les saveurs ont la place de se libérer", "Piramidebuiltje, meer ruimte voor smaak"), ("Fraîcheur préservée", "Chaque infusette dans son enveloppe", "Elk builtje apart verpakt"),
           ("2 g par infusette", "Le bon dosage pour une grande tasse", "2 g per builtje, de juiste dosering"), ("Une marque belge", "Liège, Namur, Rocourt, Waterloo", "Een Belgisch merk")]
     E5 = [v[3:], ("Pyramid bag", "Room for flavours", "to unfold"), ("Sealed freshness", "Each bag in its", "own envelope"), ("2 g per bag", "The right dose", "for a large cup"), ("A Belgian brand", "4 shops", "in Belgium")]
     p5 = e["pic5"]; hero = POS[ref][0][0][0] if ref != "279" else "Fraise"
-    def pic(j, x, y): return f'<circle cx="{x}" cy="{y}" r="8" fill="{past if B else W0}"/>' + ing(hero, x, y, 2.9) if j == 0 else p5(j, x, y)
+    def pic(j, x, y): return f'<circle cx="{x}" cy="{y}" r="8" fill="{past if B else W0}"/>' + ing(hero, x, y, 2.9) if j == 0 else (p5(j, x, y).replace(base, W0) if S else p5(j, x, y))
     P = lambda j: 69.5 + 19 * j
-    side = (tete(92) + logo(46, 5, 15) + T(46, 42, 6.4, "5 bonnes raisons", PO, W0, 800) + T(46, 52, 4.8, "de choisir Teatower", PO, dark, 600) + T(46, 56.4, 2.9, "5 goede redenen om voor Teatower te kiezen", PO, dark, 600)
-        + "".join(pic(j, 13, P(j)) + T(24.5, P(j) - 1.4, 5.5, q[0], PO, dark, 800, "start", ls=-.1) + T(24.5, P(j) + 3, 3.2, q[1], PO, dark, 600, "start") + T(24.5, P(j) + 6.6, 2.7, q[2], PO, dark, 500, "start") for j, q in enumerate(L5)))
+    side = (tete(92) + logo(46, 5, 15) + T(46, 42, 6.4, "5 bonnes raisons", PO, W0, 800) + T(46, 52, 4.8, "de choisir Teatower", PO, tx, 600) + T(46, 56.4, 2.9, "5 goede redenen om voor Teatower te kiezen", PO, tx, 600)
+        + "".join(pic(j, 13, P(j)) + T(24.5, P(j) - 1.4, 5.5, q[0], PO, tx, 800, "start", ls=-.1) + T(24.5, P(j) + 3, 3.2, q[1], PO, tx, 600, "start") + T(24.5, P(j) + 6.6, 2.7, q[2], PO, tx, 500, "start") for j, q in enumerate(L5)))
     # cote gauche = 2 rabats de ~58 mm colles : tout le texte tient sur les 56 mm cote face avant, ingredients en grand sur le reste
-    left = (tete(92) + logo(46, 5, 15) + T(46, 42, 6.4, "5 good reasons", PO, W0, 800) + T(46, 53, 4.8, "to choose Teatower", PO, dark, 600) + "".join(f"<g{st}>{ing(n_, 17, 78 + 30 * q, z)}</g>" for q, (n_, z) in enumerate(PILE[ref]))
-        + "".join(pic(j, 45.5, P(j)) + T(55.5, P(j) - 1.8, 4.1, q[0], PO, dark, 800, "start", ls=-.1) + T(55.5, P(j) + 2.4, 3.2, q[1], PO, dark, 600, "start") + T(55.5, P(j) + 6, 3.2, q[2], PO, dark, 600, "start") for j, q in enumerate(E5)))
+    left = (tete(92) + logo(46, 5, 15) + T(46, 42, 6.4, "5 good reasons", PO, W0, 800) + T(46, 53, 4.8, "to choose Teatower", PO, tx, 600) + "".join(f"<g{st}>{ing(n_, 17, 78 + 30 * q, z)}</g>" for q, (n_, z) in enumerate(PILE[ref]))
+        + "".join(pic(j, 45.5, P(j)) + T(55.5, P(j) - 1.8, 4.1, q[0], PO, tx, 800, "start", ls=-.1) + T(55.5, P(j) + 2.4, 3.2, q[1], PO, tx, 600, "start") + T(55.5, P(j) + 6, 3.2, q[2], PO, tx, 600, "start") for j, q in enumerate(E5)))
     top = f'<rect width="95" height="92" fill="{W0}"/>' + logo(47.5, 36, 20)
     return front, side, left, top

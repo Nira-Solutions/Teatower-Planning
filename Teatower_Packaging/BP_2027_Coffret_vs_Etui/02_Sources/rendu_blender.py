@@ -27,7 +27,7 @@ def add(me, loc=(0, 0, 0), rz=0, mats=(), smooth=False, bevel=0, seg=3):
 TEX = os.environ.get("TEX", "tex")   # tex = V8 (BP), tex9 = V9
 BASE = {"279": "#FF9FC6", "735": "#FFC55C", "631": "#A8E29B", "880": "#9DD0F7"}
 MB = {}
-V11 = TEX in ("tex11", "tex12a", "tex12b")   # V11 : 6 faces distinctes (dos 5 langues, dessous code-barres, cote gauche uni)
+V11 = TEX.startswith(("tex11", "tex12"))   # V11 : 6 faces distinctes (dos 5 langues, dessous code-barres, cote gauche uni)
 def boite(ref, x, y, z, rz, rx=0):
     W, D, H = 9.5, 9.2, 15.8; me = bpy.data.meshes.new("boite"); bm = bmesh.new(); uv = bm.loops.layers.uv.new()
     if ref not in MB: MB[ref] = [mat(f"{ref}{k}", img=f"{TEX}_{ref}_{k}.png", rough=.42, coat=.12, bump=.05) for k in (("front", "side", "top", "back", "left", "bottom") if V11 else ("front", "side", "top"))] + [mat(f"{ref}u", BASE[ref], rough=.45)]
