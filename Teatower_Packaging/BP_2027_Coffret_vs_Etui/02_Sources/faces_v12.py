@@ -1,22 +1,23 @@
 # -*- coding: utf-8 -*-
 """V12 (retour Alex Gillis, 28/12/2026) : tour + nom cote a cote, nom du the dans un bandeau « toit de pagode » (signature commune), PETIT (Nicolas 28/12), saveurs en grand (texte et dessins), texte reduit,
 5 raisons FR/NL a droite et EN a gauche. PISTE=a : une couleur de fond par recette ; PISTE=b : fond blanc unique, la couleur vient des ingredients. Appele par mockup_v9.py (VER=v12)."""
+import math
 # fonds uniques testes : nom, couleur, sombre ?
 FONDS = {"b": ("Blanc", "#FFFDF8", 0), "c": ("Noir", "#141213", 1), "d": ("Bleu pétrole", "#0B4F57", 1), "e": ("Bleu nuit", "#16244F", 1), "f": ("Aubergine", "#431A3D", 1), "g": ("Vert sapin", "#17432F", 1),
          "h": ("Jaune soleil", "#FFD447", 0), "i": ("Corail", "#FF8A73", 0), "j": ("Sable", "#EBD5B3", 0)}
 NOM = {"279": "Le panier de grand-maman", "735": "Pêche de vigne", "631": "Le thé des amoureux", "880": "Blue Earl Grey"}
 FAM = {"279": "INFUSION FRUITS", "735": "ROOIBOS", "631": "THÉ VERT", "880": "THÉ NOIR"}   # famille en grand, nom en petit dessous (Nicolas 28/12)
 DESC = {"279": ("Infusion de fruits aromatisée", ("Fraise, mûre,", "cassis, framboise"), "Vruchteninfusie: aardbei, braam, zwarte bes, framboos"),
-        "735": ("Rooibos vert bio aromatisé", ("Pêche", "& vanille"), "Groene rooibos bio: perzik & vanille"),
+        "735": ("Rooibos vert bio aromatisé", ("Pêche", "& vanille"), "Groene rooibos: perzik & vanille"),
         "631": ("Thé vert aromatisé", ("Fraise, rose", "& lavande"), "Groene thee: aardbei, roos & lavendel"),
-        "880": ("Thé noir bio aromatisé", ("Bergamote", "& bleuet"), "Zwarte thee bio: bergamot & korenbloem")}
+        "880": ("Thé noir bio aromatisé", ("Bergamote", "& bleuet"), "Zwarte thee: bergamot & korenbloem")}
 # (ingredient, x, y, echelle) : derriere la tasse puis devant
 POS = {"279": ([("Framboise", 79.5, 66, 5.4), ("Fraise", 16, 68, 6)], [("Mûre", 28, 86, 3.4), ("Cassis", 72, 87, 3)]),
        "735": ([("Pêche", 18, 71, 7.6), ("Souci", 83, 60, 3.6)], [("Demi-pêche", 77, 83, 6.4)]),
-       "631": ([("Fraise", 16, 68, 6), ("Lavande", 81, 67, 4)], [("Rose", 28, 86, 3.3), ("Fraise", 73, 86, 3)]),
+       "631": ([("Fraise", 16, 68, 6), ("Lavande", 83, 72, 4)], [("Rose", 28, 86, 3.3), ("Fraise", 73, 86, 3)]),
        "880": ([("Bergamote", 17.5, 71, 5.8), ("Bleuet", 79.5, 66, 5.3)], [("Bleuet", 28.5, 87, 2.8), ("Bergamote", 72, 87, 3.1)])}
 FOND = {"Framboise": "#B81F42", "Mûre": "#2A1530"}   # comble les vides entre les grains
-PILE = {"279": (("Fraise", 4), ("Mûre", 3.8), ("Framboise", 3.8)), "735": (("Pêche", 5.6), ("Demi-pêche", 5.6), ("Souci", 3.6)), "631": (("Fraise", 4), ("Rose", 3.8), ("Lavande", 2.6)), "880": (("Bergamote", 4), ("Bleuet", 3.6), ("Bergamote", 3.6))}
+PILE = {"279": (("Fraise", 4), ("Mûre", 3.8), ("Framboise", 3.8)), "735": (("Pêche", 5.6), ("Demi-pêche", 5.6), ("Souci", 3.6)), "631": (("Fraise", 4), ("Rose", 3.8), ("Lavande", 2.9)), "880": (("Bergamote", 4), ("Bleuet", 3.6), ("Bergamote", 3.6))}
 VRAI = {"279": ("De vrais fruits", "Des morceaux visibles, pas de poudre", "Echt fruit, geen poeder", "Real fruit", "Visible pieces,", "no powder")}
 VR = ("De vrais ingrédients", "Des morceaux visibles, pas de poudre", "Echte ingrediënten, geen poeder", "Real ingredients", "Visible pieces,", "no powder")
 def peche(x, y, s, demi=False):
@@ -29,6 +30,21 @@ def peche(x, y, s, demi=False):
              '<path d="M0,-1.7 C-1.1,-2.3 -2.15,-1.3 -2.1,0 C-2.05,1.3 -1,2 0,2.1 C-.6,1.4 -1.2,.6 -1,-.3 C-.85,-1 -.5,-1.5 0,-1.7Z" fill="#F0503F"/><path d="M-1.5,-1.3 C-1.7,.5 -1,1.5 0,2.1 C-1.6,1.8 -2.2,.6 -2,-.5Z" fill="#D9343A" opacity=".55"/>'
              '<path d="M0,-1.7 C-.75,-.7 -.8,.9 0,2.1" stroke="#C23A2A" stroke-width=".14" fill="none" stroke-linecap="round"/><ellipse cx="1.15" cy="-.75" rx=".42" ry=".26" transform="rotate(38 1.15 -.75)" fill="#FFD9A0" opacity=".9"/><path d="M0,-1.65 C0,-2 .05,-2.2 .2,-2.45" stroke="#6B4423" stroke-width=".22" fill="none" stroke-linecap="round"/>') + f
     return f'<g transform="translate({x} {y}) scale({s})">{g}</g>'
+def lavande(x, y, s):
+    """bouquet de lavande lisible : 3 epis etages, longues tiges vertes, lien au milieu"""
+    g = ""
+    for a, h, b in ((-17, 5.6, -13), (17, 5.6, 13), (0, 6.6, 0)):
+        g += f'<path d="M0,1.9 L{2.6*math.sin(math.radians(b)):.2f},4.7" stroke="#4E8A3A" stroke-width=".3" stroke-linecap="round"/><g transform="translate(0 1.9) rotate({a})"><path d="M0,0 V{-h}" stroke="#4E8A3A" stroke-width=".3" stroke-linecap="round"/><path d="M0,{-h+4.4:.2f} q.9,-.2 1.2,-1.1 q-1,0 -1.2,1.1Z" fill="#6BA84F"/>'
+        for k in range(5):
+            yy, w = -h + 3.1 - k * .82, 1 - k * .13
+            g += "".join(f'<ellipse cx="{q*.52*w:.2f}" cy="{yy+abs(q)*.1:.2f}" rx="{.4*w:.2f}" ry="{.52*w:.2f}" transform="rotate({q*32} {q*.52*w:.2f} {yy:.2f})" fill="{c}"/>' for q, c in ((-1, "#6A3FC0"), (1, "#6A3FC0"), (0, "#9A74E8")))
+        g += f'<ellipse cx="0" cy="{-h-.75:.2f}" rx=".24" ry=".42" fill="#7D52D6"/></g>'
+    return f'<g transform="translate({x} {y}) scale({s})">{g}<rect x="-.75" y="1.55" width="1.5" height=".62" rx=".25" fill="#E2467C"/><path d="M0,1.86 q-1.3,-.9 -1.5,.05 q.2,.8 1.5,-.05 q1.3,-.9 1.5,.05 q-.2,.8 -1.5,-.05Z" fill="#F06A98"/></g>'
+BIO = ("735", "880")
+def coin_bio():
+    """coin BIO blanc au-dessus du sceau belge ; logo Certisys officiel (charte OR3493), proportions d'origine, zone vide autour"""
+    return ('<path d="M72.6,132 V120 Q72.6,112.4 80.2,112.4 H96 V132Z" fill="#FFFFFF"/><text x="84.2" y="121.3" font-family="Poppins" font-weight="800" font-size="8" fill="#2A5135" text-anchor="middle">BIO</text>'
+            '<image href="../certisys_logo.png" x="75.2" y="123.6" width="18" height="6.27"/>')
 def faces(e, piste):
     T, ref, base, dark, ic, PO, PAG = (e[k] for k in ("T", "ref", "base", "dark", "ic", "PO", "PAG")); INK, W0 = "#0B0B0B", "#FFFDF8"; B = piste == "b"
     past = {"279": "#FFB3D1", "735": "#FFD58A", "631": "#BDEBB0", "880": "#B5DBFA"}[ref]
@@ -46,6 +62,7 @@ def faces(e, piste):
         return f'<rect width="{w}" height="158" fill="{base}"/><path d="{d} V-1 H-1Z" fill="{W0}"/><path d="{d} V{y1} H-1Z" fill="{dark}"/><path d="{d2}" fill="none" stroke="{W0}" stroke-width=".55" opacity=".9"/>'
     nom = NOM[ref]; a, b, nl = DESC[ref]; amp = lambda t: t.replace("&", "&amp;")
     def ing(n, x, y, s):
+        if n == "Lavande": return lavande(x, y, s)
         if "êche" in n: return peche(x, y, s, n != "Pêche")
         g = f'<path transform="translate({x} {y+.35*s:.2f}) scale({s})" d="M-2,-1.5 Q0,-2.1 2,-1.5 Q2.2,.4 1.1,1.9 Q0,2.6 -1.1,1.9 Q-2.2,.4 -2,-1.5Z" fill="{FOND[n]}"/>' if n in FOND else ""
         return g + ic(n, x, y, s)
@@ -56,7 +73,7 @@ def faces(e, piste):
         + e["picto"](45, 139, 10.5, 9.6, W0, dark) + T(53, 143, 3.7, "Infusettes", PO, W0, 800, "start") + T(53, 147.2, 3.7, "pyramides", PO, W0, 800, "start") + T(53, 151.4, 3, "sous enveloppe", PO, W0, 600, "start") + e["seal"](85, 145, 7.6))
     front = (defs + tete(95) + logo(47.5, 3.6, 18.5) + T(47.5, 43.8, 8.6, FAM[ref], PO, W0, 800, ls=.1) + T(47.5, 50.8, 5, nom, PO, W0, 600)
         + '<g transform="translate(47.5 78.2) scale(.92) translate(-47.5 -72)">' + f'<circle cx="47.5" cy="72" r="24.5" fill="{past if B or S else W0}" opacity="{1 if B or S else .55}"/>' + e["steam"](47, 70, 16, dark if B else "#FFFFFF", gap=9, sw=2.4) + grp(POS[ref][0]) + e["cup_glass"](47, 71, 37, 23) + grp(POS[ref][1]) + '</g>'
-        + "".join(T(47.5, 110.8 + 9.6 * q, 9.3, amp(t), PO, tx, 800, ls=-.2) for q, t in enumerate(b)) + T(47.5, 124, 2.4, amp(nl), PO, tx, 600) + foot)
+        + "".join(T(47.5, 110.8 + 9.6 * q, 9.3, amp(t), PO, tx, 800, ls=-.2) for q, t in enumerate(b)) + T(47.5, 124, 2.4, amp(nl), PO, tx, 600) + foot + (coin_bio() if ref in BIO else ""))
     v = VRAI.get(ref, VR)
     L5 = [v[:3], ("L'infusette pyramide", "Les saveurs ont la place de se libérer", "Piramidebuiltje, meer ruimte voor smaak"), ("Fraîcheur préservée", "Chaque infusette dans son enveloppe", "Elk builtje apart verpakt"),
           ("2 g par infusette", "Le bon dosage pour une grande tasse", "2 g per builtje, de juiste dosering"), ("Une marque belge", "Liège, Namur, Rocourt, Waterloo", "Een Belgisch merk")]
