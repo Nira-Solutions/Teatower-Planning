@@ -16,3 +16,4 @@
 | Jeu 31/12 | Hyper Carrefour Jambes #9046 | Livraison + installation S07097 (Nicolas 24/12). Placé, 1er stop 09:06. Commande encodée sur le doublon #7092 sans TVA : facturer sur la bonne fiche Carrefour (@GP) |
 | Jeu 31/12 | Genval #5582, Kraainem #2914, Tilff #116869, Liège Cointe #121194 | Journée complétée (Nicolas 24/12) : TOP / HIGH dus. Retour 16:32 |
 | S01, à placer | Remouchamps #5878 (dû 29/12, pas le jeudi), Embourg #2909 (dû 22/12, lundi uniquement), Ferrières #119818 (dû 01/01, pas le mercredi) | Impossibles ou trop tardifs le jeu 31/12 |
+| Mer 30/12 | d'ici Wépion #3248 | Reprise de marchandise (commande livrée 2 fois : S06895 / S06937), à valider avec le magasin (Nicolas 28/12). Placé, 15:04 |

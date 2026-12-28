@@ -18,6 +18,7 @@ FIXED = {
     "CENTRALE": "Rue du Colombier 9, 6041 Gosselies",
     "TT_WATERLOO": "Chaussée de Bruxelles 155, 1410 Waterloo",
     "124365": "Rue Philippe Monnoyer 62, 6180 Courcelles",
+    "3248": "Chaussée de Dinant 1232, 5100 Wépion",  # d'ici Wépion (reprise doublon 30/12/2026)
 }
 FIXED_COORDS = {"BASE": (50.3340, 5.2830), "CENTRALE": (50.4680, 4.4550)}
 

@@ -560,3 +560,9 @@ Le magasin veut absolument un passage **tous les 14 jours** (Gilles et Nicolas, 
 
 ## 27. Delhaize Amay (#124178) — ARRÊT (2026-12-21)
 Nicolas, 21/12/2026 : « Delhaize Amay stop ». Fiche Odoo : `[ARRET 2026-12-21]` + `sale_warn = block`. Plus de livraison, de visite ni d'appel télévente (était dans le pool télévente de Vanessa).
+
+## 28. Page planning = semaine en cours + les 2 suivantes (REGLE DURE, 2026-12-28)
+
+- Nicolas 28/12 : la page publiée affiche uniquement la semaine en cours et les 2 prochaines. Filtre automatique dans `build_planning_page.py` (`semaines_affichees`), à la génération.
+- `planning_data.WEEKS` garde les semaines passées : le contrôle des visites et la check-list Slack les lisent. Ne pas les retirer.
+- Identifiants 2027 : `s1`, `s2`… (sans zéro), comme la page télévente.

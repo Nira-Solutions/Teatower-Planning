@@ -306,8 +306,25 @@ def check_pools_exclusifs(weeks):
         print(f"[OK] garde-fou pools exclusifs : aucun magasin merch en televente ({csvs[-1].split('/')[-1]})")
 
 
+def semaines_affichees(weeks, today=None):
+    """Page publiée = semaine en cours + les 2 suivantes, rien d'autre (Nicolas 28/12/2026).
+    planning_data.WEEKS garde l'historique : les contrôles de visites en ont besoin."""
+    today = today or date.today()
+    lundi = today - timedelta(days=today.weekday())
+    out = []
+    for w in weeks:
+        jj, mm = map(int, re.search(r"(\d\d)/(\d\d)", w["days"][0]["h"]).groups())
+        d = min((date(y, mm, jj) for y in (today.year - 1, today.year, today.year + 1)),
+                key=lambda x: abs((x - today).days))
+        ecart = (d - timedelta(days=d.weekday()) - lundi).days // 7
+        if 0 <= ecart <= 2:
+            out.append(dict(w, active=ecart == 0))
+    return out
+
+
 def main():
     from planning_data import WEEKS
+    WEEKS = semaines_affichees(WEEKS)
     check_pools_exclusifs(WEEKS)
     html = build(WEEKS)
     OUT.write_text(html, encoding="utf-8")

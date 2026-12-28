@@ -445,3 +445,9 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 ## 2026-12-28 — Télévente S53 (28/12-01/01) générée (Nicolas)
 - Notes de Vanessa des 22 et 23/12 converties en tags (13 fiches). 17 appels + 30 relais merch, 24 créneaux sur 4 jours (ven 01/01 férié).
 - 5 magasins absents des deux listes (dernière commande > 12 mois) remis en télévente : `DORMANTS_24M_PIDS`. Etterbeek et Walcourt en priorité (rappel promis le 17/11, jamais fait).
+
+## 2026-12-28 — d'ici Wépion ajouté en S53, S01 planifiée, S02 prévisionnelle (Nicolas)
+- d'ici Wépion #3248 : mer 30/12 15:04-15:34, après Bouge. Reprise de la commande livrée en double (S06895 / S06937), à valider avec le magasin. Retour 16:17.
+- S01 (04-08/01) : 26 visites + centrale Intermarché ven 08/01 (S07081). S02 (11-15/01) : prévisionnel.
+- Non placés : ITM Belgrade #2821 (le gérant veut d'abord voir Jérôme), Boitsfort #5830 (doublon de #3191, suivi par Vanessa).
+- Page limitée à 3 semaines (REGLES §28).
