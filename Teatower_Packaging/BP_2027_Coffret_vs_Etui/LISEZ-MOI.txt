@@ -1,7 +1,7 @@
 PACKAGING GMS 2027 - BOITES x20
 
 00_EN_VIGUEUR_V11       La version a utiliser (24/12/2026)
-00_V12_A_VALIDER        Retour d Alex Gillis (28/12/2026) : 2 pistes, choix a faire
+00_V12_A_VALIDER        Retour d Alex Gillis : version coloree retenue le 28/12/2026, essais ecartes en sous-dossier
    1_Mockups_3D         Boites en 3D : face, dos, toutes les faces, display
    2_A_plat_et_dos      Boites a plat et dos en 5 langues
    3_PDF_imprimeur      PDF taille reelle pour Boxmaker
