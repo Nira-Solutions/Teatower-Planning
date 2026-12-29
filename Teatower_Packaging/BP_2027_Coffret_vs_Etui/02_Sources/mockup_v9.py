@@ -266,7 +266,7 @@ def make(ref, i):
     if VER != "v9":
         X_front = X_front.replace("40 g ℮", '40 g <tspan font-size="4.4">℮</tspan>')
         e = re.sub(r"^.*?<svg[^>]*>", "", open(os.path.join(HERE, "eurofeuille.svg"), encoding="utf-8").read(), flags=re.S).rsplit("</svg>", 1)[0]
-        X_back = D11.dos(ref, dark, base, bb, bi, trace(PAG["mot"], 6.2, 2.4, 21, bi), T, " ".join(L), " ".join(S_), e)
+        X_back = D11.dos(ref, dark, base, bb, bi, trace(PAG["mot"], 6.2, 2.4, 21, bi), T, " ".join(L), " ".join(V12.DESC[ref][1]).replace("&", "&amp;") if VER == "v12" else " ".join(S_), e)   # V14 : memes saveurs au dos que sur la face
     if VER == "v12": X_front, X_side, X_left, X_top = V12.faces({**globals(), **locals()}, PISTE)
     # ---- piste B : le drapeau descend du dessus sur l'avant
     fh = 19
@@ -315,6 +315,15 @@ if INSPI:
             + f'<rect x="275" y="{Y0}" width="37.5" height="{PH}" fill="{x["band"]}"/><rect x="183" y="{Y0}" width="92.2" height="{PH}" fill="{x["band"]}"/><rect x="145.5" y="474.6" width="37.6" height="65" fill="{x["band"]}"/>'
             + pl("0 -1 1 0 275 475.1", 95.6, 158, x["front"]) + pl("0 -1 1 0 275 379.5", 92, 158, x["side"]) + pl("0 -1 1 0 183 474.6", 95, 92, x["top"]) + pl("0 1 -1 0 183 380.1", 95, 158, x["back"])
             + '<path d="M217.6,479.2 H237.8 V510 L227.8,520 H217.6Z M467.3,479.2 H487.5 V510 L477.5,520 H467.3Z M13,370 H21.8 V480 H13Z" fill="#fff"/>' + x["under"])
+        if VER == "v12":      # V14 : cote anglais sur les 2 rabats du bas (x 275-433 = avant, x 25-183 = arriere), motif identique dans le recouvrement ; fonds perdus prolonges
+            lf = lambda m: pl(m, 92, 158, x["left"]); W0 = "#FFFDF8"
+            art = (f'<rect x="{X0}" y="{Y0}" width="{PW}" height="{PH}" fill="{x["base"]}"/>'
+                + f'<rect x="183" y="{Y0}" width="92.2" height="{PH}" fill="{W0}"/><rect x="171.6" y="{Y0}" width="11.6" height="127.3" fill="{W0}"/>'
+                + f'<rect x="275" y="{Y0}" width="29.2" height="35" fill="{W0}"/><rect x="304" y="{Y0}" width="25" height="35" fill="{x["dark"]}"/>'
+                + f'<path d="M436,{Y0} H{X0+PW} V{Y0+PH} H434.9 V480 L432.7,474.6 V379.5 H436Z" fill="{x["dark"]}"/>'
+                + lf("0 -1 1 0 275 567.1") + lf("0 1 -1 0 183 475.1")
+                + pl("0 -1 1 0 275 475.1", 95.6, 158, x["front"]) + pl("0 -1 1 0 275 379.5", 92, 158, x["side"]) + pl("0 -1 1 0 183 474.6", 95, 92, x["top"]) + pl("0 1 -1 0 183 380.1", 95, 158, x["back"])
+                + '<path d="M217.6,479.2 H237.8 V510 L227.8,520 H217.6Z M467.3,479.2 H487.5 V510 L477.5,520 H467.3Z M13,370 H21.8 V480 H13Z" fill="#fff"/>' + x["under"])
         for nm, ln in (("plat", 1), ("plat_art", 0)):
             lines = f'<g fill="none" stroke-width=".35"><path d="{G["crease"]}" stroke="#E6002A"/><path d="{G["cut"]}" stroke="#111"/></g>' if ln else ""
             open(os.path.join(B, f"{VER}{nm}_{rf}.html"), "w", encoding="utf-8").write(f'<!doctype html><html><head><meta charset="utf-8"><style>{css} @page{{size:{PW}mm {PH}mm;margin:0}} html,body{{margin:0}} svg.p{{display:block;width:{PW}mm;height:{PH-.2}mm}} *{{-webkit-print-color-adjust:exact}}</style></head><body><svg class="p" xmlns="http://www.w3.org/2000/svg" viewBox="{X0} {Y0} {PW} {PH}">{r["defs"]}{art}{lines}</svg></body></html>')

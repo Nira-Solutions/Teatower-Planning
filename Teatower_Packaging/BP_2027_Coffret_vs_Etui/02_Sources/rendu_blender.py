@@ -208,6 +208,7 @@ else:
     lampe((-25, -60, 70), (0, 0, 16), 55, 46000, "#FFF9F2"); lampe((45, -60, 30), (0, 0, 14), 50, 12000)
     for i, z in [(i, z) for i in range(4) for z in (0, 23.2)]:
         xx = -29.65 + i*19.8; bloc(5.2, .12, 2.3, (xx, -15.5, z-1.85-.15), "#FFFDF4", rough=.5, bevel=.02)
+        if os.environ.get("SANS_PRIX"): continue   # vue pour fournisseurs
         cu = bpy.data.curves.new("prix", "FONT"); cu.body = "11,50 €"; cu.size = 1.25; cu.align_x = "CENTER"; cu.align_y = "CENTER"; cu.font = bpy.data.fonts.load(r"C:\Windows\Fonts\arialbd.ttf", check_existing=True); cu.materials.append(mat("encre", "#1E1A18")); o = bpy.data.objects.new("prix", cu); C.objects.link(o); o.location = (xx, -15.6, z-.85); o.rotation_euler = (math.radians(90), 0, 0)
     camera((-17, -126, 33), (0, 0, 18.0), 47, 118, 13); RAT = .66
 R = S.render; R.engine = "CYCLES"; R.resolution_x = WID; R.resolution_y = int(WID*RAT); R.filepath = OUT; R.image_settings.file_format = "PNG"

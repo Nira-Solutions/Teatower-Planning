@@ -86,7 +86,7 @@ def faces(e, piste):
           ("2 g par infusette", "Le bon dosage pour une grande tasse", "2 g per builtje, de juiste dosering"), ("Une marque belge", "Liège, Namur, Rocourt, Waterloo", "Een Belgisch merk")]
     E5 = [v[3:], ("Pyramid bag", "Room for flavours", "to unfold"), ("Sealed freshness", "Each bag in its", "own envelope"), ("2 g per bag", "The right dose", "for a large cup"), ("A Belgian brand", "4 shops", "in Belgium")]
     p5 = e["pic5"]; hero = POS[ref][0][0][0] if ref != "279" else "Fraise"
-    def pic(j, x, y): return f'<circle cx="{x}" cy="{y}" r="8" fill="{past if B else W0}"/>' + ing(hero, x, y, 2.9) if j == 0 else (p5(j, x, y).replace(base, W0) if S else p5(j, x, y))
+    def pic(j, x, y): return f'<circle cx="{x}" cy="{y}" r="8" fill="{past if B else W0}"/>' + ing(hero, x, y + (1.1 if hero == "Bergamote" else 0), 2.3 if hero == "Bergamote" else 2.9) if j == 0 else (p5(j, x, y).replace(base, W0) if S else p5(j, x, y))
     P = lambda j: 71 + 18.7 * j
     side = (tete(92) + logo(46, 5, 15) + T(46, 43.6, 8, "5 bonnes raisons", PO, W0, 800) + T(46, 50.6, 5, "de choisir Teatower", PO, W0, 600) + T(46, 59, 2.9, "5 goede redenen om voor Teatower te kiezen", PO, tx, 600)
         + "".join(pic(j, 13, P(j)) + T(24.5, P(j) - 1.4, 5.5, q[0], PO, tx, 800, "start", ls=-.1) + T(24.5, P(j) + 3, 3.2, q[1], PO, tx, 600, "start") + T(24.5, P(j) + 6.6, 2.7, q[2], PO, tx, 500, "start") for j, q in enumerate(L5)))

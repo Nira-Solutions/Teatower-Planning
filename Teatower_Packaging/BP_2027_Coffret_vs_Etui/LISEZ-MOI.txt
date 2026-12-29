@@ -1,6 +1,8 @@
 PACKAGING GMS 2027 - BOITES x20
 
 00_V14_A_VALIDER        Derniere version (28/12/2026) : V13 + feuille bio BE-BIO-01, nouvelle lavande, QR codes, vue 3D des 6 faces
+   A_plat               Les 4 boites a plat (29/12/2026)
+   PDF_imprimeur_Boxmaker  PDF taille reelle pour Boxmaker, gabarit a confirmer
 00_EN_VIGUEUR_V11       Version avec PDF imprimeur (24/12/2026), en attendant la validation de la V14
    1_Mockups_3D         Boites en 3D : face, dos, toutes les faces, display
    2_A_plat_et_dos      Boites a plat et dos en 5 langues
