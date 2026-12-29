@@ -19,6 +19,8 @@ def faire(rn):
     r, n = rn
     tmp = os.path.join(B, f"v14art_{r}.pdf"); ch("--no-pdf-header-footer", f"--print-to-pdf={tmp}", url(f"v12plat_art_{r}.html"))
     d = pymupdf.open(tmp); assert len(d) == 1, len(d); p = d[0]; p.wrap_contents(); h = p.rect.height
+    z = p.rect.width/526.4; pm = p.get_pixmap(matrix=pymupdf.Matrix(6, 6), clip=pymupdf.Rect((433.2-X0)*z, (380.2-Y0)*z, (524.4-X0)*z, (474.4-Y0)*z))     # dessous des vues 3D = code-barres du PDF
+    Image.frombytes("RGB", (pm.width, pm.height), pm.samples).rotate(-90, expand=True).save(os.path.join(B, f"tex12k_{r}_bottom.png"))
     res = d.xref_get_key(p.xref, "Resources"); rx, pre = (int(res[1].split()[0]), "") if res[0] == "xref" else (p.xref, "Resources/")
     s = ""
     for nm, alt in (("Cut", "0 0 0 1"), ("Crease", "0 1 1 0"), ("NoVarnish", ".35 0 .45 0")):
