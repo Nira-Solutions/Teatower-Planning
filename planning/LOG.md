@@ -451,3 +451,9 @@ servies dans la semaine**. Pool relancé (`build_planning_pool.py` du 19/09 : 18
 - S01 (04-08/01) : 26 visites + centrale Intermarché ven 08/01 (S07081). S02 (11-15/01) : prévisionnel.
 - Non placés : ITM Belgrade #2821 (le gérant veut d'abord voir Jérôme), Boitsfort #5830 (doublon de #3191, suivi par Vanessa).
 - Page limitée à 3 semaines (REGLES §28).
+
+## 2026-12-29 — S01 : 4 boutiques Teatower dans les tournées (Nicolas)
+- Même flux qu'en S48 : Namur mar 05/01 (1er), Rocourt + Liège jeu 07/01 (1er et 2e), Waterloo ven 08/01 (2e, après la centrale). Préparation la veille ouvrée.
+- Semaine recalculée (`_opt_s01_boutiques.py` → `_write_s01_boutiques.py`) : aucun magasin reporté. Retours 15:59 / 13:41 / 16:38 / 14:41 / 15:56.
+- Delhaize de Marche #8159 retiré : visité le lun 28/12 (S07104).
+- Ne plus relancer `_write_s01_s02.py` : il écraserait S01 sans les boutiques.
